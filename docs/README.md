@@ -17,6 +17,7 @@ How FPV Battle works, one feature per file. For what the project is, see the [RE
 | [bots.md](bots.md) | What the Telegram and Discord bots post, and the Telegram commands |
 | [patreon.md](patreon.md) | Patreon sync, patron announcements and freezie rewards |
 | [track-scheduling.md](track-scheduling.md) | Admins and patrons scheduling tracks into a cup's queue, and the patron monthly limits per tier |
+| [observability.md](observability.md) | OpenTelemetry traces, metrics and logs, OTLP export to Grafana Cloud, and the starter dashboard |
 
 ## Architectural decision records
 
