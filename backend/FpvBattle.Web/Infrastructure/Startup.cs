@@ -5,9 +5,6 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using OpenTelemetry;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Resources;
 using Serilog;
 using Serilog.Events;
 using Serilog.Exceptions;
@@ -18,7 +15,6 @@ using FpvBattle.Infrastructure.Discord;
 using FpvBattle.Infrastructure.Persistence;
 using FpvBattle.Infrastructure.Telegram;
 using FpvBattle.Domain;
-using FpvBattle.Hangfire.Metrics;
 using FpvBattle.Application.Bot;
 using FpvBattle.Application.Bot.Telegram.Commands.Core;
 using FpvBattle.Application.Features.Auth;
@@ -34,6 +30,7 @@ using FpvBattle.Web.Infrastructure.Hangfire;
 using FpvBattle.Web.Infrastructure.Logging;
 using FpvBattle.Web.Infrastructure.Mcp;
 using FpvBattle.Web.Infrastructure.RateLimiting;
+using FpvBattle.Web.Infrastructure.Telemetry;
 using IPNetwork = Microsoft.AspNetCore.HttpOverrides.IPNetwork;
 
 namespace FpvBattle.Web.Infrastructure;
@@ -51,30 +48,7 @@ public class Startup
     {
         ConfigureLogging(builder);
 
-        var otel = builder.Services.AddOpenTelemetry();
-        otel.ConfigureResource(resource => resource
-            .AddService(serviceName: builder.Environment.ApplicationName));
-
-        otel.WithMetrics(metrics => metrics
-            // Metrics provider from OpenTelemetry
-            .AddAspNetCoreInstrumentation()
-            .AddProcessInstrumentation()
-            .AddRuntimeInstrumentation()
-            .AddSqlClientInstrumentation()
-            .AddHangfireInstrumentation()
-            // Metrics provides by ASP.NET Core in .NET 8
-            .AddMeter("Microsoft.AspNetCore.Hosting")
-            .AddMeter("Microsoft.AspNetCore.Server.Kestrel")
-            // Metrics provided by System.Net libraries
-            .AddMeter("System.Net.Http")
-            .AddMeter("System.Net.NameResolution")
-            .AddPrometheusExporter());
-
-        var OtlpEndpoint = builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
-        if (OtlpEndpoint != null)
-        {
-            otel.UseOtlpExporter();
-        }
+        builder.AddTelemetry();
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -282,6 +256,11 @@ public class Startup
             {
                 var token = logconfig?.Value.SeqToken;
                 logger.WriteTo.Seq(logconfig.Value.SeqUrl, LogEventLevel.Verbose, 1000, null, apiKey:token);
+            }
+
+            if (context.Configuration.IsOtlpExportEnabled())
+            {
+                logger.WriteToOtlp(context.Configuration, builder.Environment);
             }
 
             logger.WriteTo.Console(outputTemplate: LoggingConstants.ConsoleOutputTemplate);
