@@ -6,8 +6,8 @@ The web app reports traces, metrics and logs with OpenTelemetry. All of it is wi
 
 | Signal | Source | Always on |
 |---|---|---|
-| Metrics | ASP.NET Core, Kestrel, HttpClient, DNS, .NET runtime, process, and Hangfire jobs (meter `FpvBattle.Hangfire`, see the [library README](../backend/FpvBattle.Hangfire.Metrics/README.md)) | Yes, scraped from `/metrics` (basic auth from `PrometheusAuth`) |
-| Traces | Incoming HTTP requests (except `/metrics`) and outgoing HttpClient calls (Velocidrone, Telegram, Discord, Patreon) | Only when OTLP export is configured |
+| Metrics | ASP.NET Core, Kestrel, HttpClient, DNS, .NET runtime, process, and Hangfire jobs (meter `FpvBattle.Hangfire`, see the [library README](../backend/FpvBattle.Hangfire.Metrics/README.md)). `/mcp` is left out of the HTTP request metrics so its long streaming connections don't skew latency | Yes, scraped from `/metrics` (basic auth from `PrometheusAuth`) |
+| Traces | Incoming HTTP requests and outgoing HttpClient calls (Velocidrone, Discord, Patreon). Not traced: `/metrics` (Prometheus polling), `/mcp` (a streaming connection held open for minutes), and Telegram Bot API calls (`TelegramSpanFilter`: the bot token is in every URL, and the `getUpdates` long poll lasts ~50 s) | Only when OTLP export is configured |
 | Logs | Serilog events at Information and above, with trace and span ids when written inside a request | Only when OTLP export is configured |
 
 Console logging stays as it is, so `docker logs` keeps working whether OTLP is on or off.

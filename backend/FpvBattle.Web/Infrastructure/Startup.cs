@@ -171,7 +171,7 @@ public class Startup
 
         var mcpApiKey = app.Configuration["MCP:Key"];
         app.ProtectMcpEndpoints("/mcp", mcpApiKey);
-        app.MapMcp("/mcp");
+        app.MapMcp("/mcp").DisableHttpMetrics();
 
         // Skip HTTPS redirection for MCP endpoint (MCP client may not handle redirects)
         app.UseWhen(

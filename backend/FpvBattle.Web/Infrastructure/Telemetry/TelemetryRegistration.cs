@@ -42,8 +42,9 @@ public static class TelemetryRegistration
             return;
 
         otel.WithTracing(tracing => tracing
-            .AddAspNetCoreInstrumentation(options => options.Filter = IsNotPrometheusScrape)
-            .AddSource("System.Net.Http"));
+            .AddAspNetCoreInstrumentation(options => options.Filter = IsTracedRequest)
+            .AddSource("System.Net.Http")
+            .AddProcessor<TelegramSpanFilter>());
 
         otel.UseOtlpExporter();
     }
@@ -71,6 +72,8 @@ public static class TelemetryRegistration
         ["deployment.environment.name"] = environment.EnvironmentName,
     };
 
-    private static bool IsNotPrometheusScrape(HttpContext context) =>
-        !context.Request.Path.StartsWithSegments("/metrics");
+    // /metrics is Prometheus polling, and /mcp holds a streaming connection open for minutes by design.
+    private static bool IsTracedRequest(HttpContext context) =>
+        !context.Request.Path.StartsWithSegments("/metrics") &&
+        !context.Request.Path.StartsWithSegments("/mcp");
 }
