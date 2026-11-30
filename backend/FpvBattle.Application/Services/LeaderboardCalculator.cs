@@ -160,25 +160,32 @@ public class LeaderboardCalculator : ILeaderboardCalculator
         var leaguesEnabled = cupOptions.Leagues.Enabled;
         var leagueOrder = cupOptions.Leagues.Definitions.ToDictionary(d => d.Name, d => d.Order);
 
-        var pilotResults = await _db.Competitions.Where(comp => comp.StartedOn >= from && comp.StartedOn <= to)
+        var pointsByPilot = await _db.Competitions.Where(comp => comp.StartedOn >= from && comp.StartedOn <= to)
             .ForCup(cupId)
             .NotCancelled()
             .SelectMany(comp => comp.CompetitionResults)
             .GroupBy(result => result.PilotId)
-            .Select(group => new
-            {
-                PlayerName = group.First().Pilot.Name,
-                Points = group.Sum(r => r.Points),
-                Country = group.First().Pilot.Country,
-                League = leaguesEnabled
-                    ? group.First().Pilot.Leagues
-                        .Where(l => l.CupId == cupId && l.Date.Date <= from.Date)
-                        .OrderByDescending(l => l.Date)
-                        .Select(l => l.League)
-                        .FirstOrDefault()
-                    : null
-            })
+            .Select(group => new { PilotId = group.Key, Points = group.Sum(r => r.Points) })
+            .ToDictionaryAsync(p => p.PilotId, p => p.Points);
+
+        var pilotIds = pointsByPilot.Keys.ToList();
+
+        var pilots = await _db.Pilots
+            .Where(pilot => pilotIds.Contains(pilot.Id))
+            .Select(pilot => new { pilot.Id, pilot.Name, pilot.Country })
             .ToListAsync();
+
+        var leagueByPilot = leaguesEnabled
+            ? await GetSeasonStartLeaguesAsync(cupId, from, pilotIds)
+            : [];
+
+        var pilotResults = pilots.OrderBy(pilot => pilot.Id).Select(pilot => new
+        {
+            PlayerName = pilot.Name,
+            Points = pointsByPilot[pilot.Id],
+            pilot.Country,
+            League = leagueByPilot.GetValueOrDefault(pilot.Id)
+        });
 
         var othersName = cupOptions.Leagues.OthersName;
 
@@ -206,5 +213,19 @@ public class LeaderboardCalculator : ILeaderboardCalculator
         return result.Values
             .OrderBy(l => l.League is not null && leagueOrder.TryGetValue(l.League, out var order) ? order : int.MaxValue)
             .ToList();
+    }
+
+    private async Task<Dictionary<int, string?>> GetSeasonStartLeaguesAsync(string cupId, DateTime seasonStart, List<int> pilotIds)
+    {
+        var dayAfterSeasonStart = seasonStart.Date.AddDays(1);
+
+        var records = await _db.PilotLeagues
+            .Where(l => l.CupId == cupId && l.Date < dayAfterSeasonStart && pilotIds.Contains(l.PilotId))
+            .Select(l => new { l.PilotId, l.Date, l.League })
+            .ToListAsync();
+
+        return records
+            .GroupBy(l => l.PilotId)
+            .ToDictionary(g => g.Key, g => g.MaxBy(l => l.Date)!.League);
     }
 }

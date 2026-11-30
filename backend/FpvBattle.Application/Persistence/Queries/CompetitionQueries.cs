@@ -51,6 +51,25 @@ public static class CompetitionQueries
         }
 
         /// <summary>
+        /// Loads everything the daily leaderboard reads (results or time deltas, with each pilot's league history)
+        /// up front, instead of lazy loading one pilot at a time. Callers add AsSplitQuery (relational-only, so not
+        /// available here) so the two collections don't multiply into one huge join.
+        /// </summary>
+        public IQueryable<Competition> WithLeaderboardData()
+        {
+            return query
+                .Include(comp => comp.Track)
+                    .ThenInclude(track => track.Scene)
+                .Include(comp => comp.QuadOfTheDay)
+                .Include(comp => comp.CompetitionResults)
+                    .ThenInclude(result => result.Pilot)
+                    .ThenInclude(pilot => pilot.Leagues)
+                .Include(comp => comp.TimeDeltas)
+                    .ThenInclude(delta => delta.Pilot)
+                    .ThenInclude(pilot => pilot.Leagues);
+        }
+
+        /// <summary>
         /// Filters competitions by cup ID
         /// </summary>
         /// <param name="cupId">Cup identifier (e.g., "open-class", "whoop")</param>

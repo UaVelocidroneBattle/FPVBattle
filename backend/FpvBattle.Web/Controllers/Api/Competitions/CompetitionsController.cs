@@ -80,7 +80,7 @@ public class CompetitionsController : ControllerBase
     public async Task<CompetitionOverviewModel?> Overview([FromQuery] string? cupId = null, [FromQuery] DateOnly? date = null)
     {
         cupId ??= DefaultCupId();
-        var competition = await FindCompetitionAsync(cupId, date);
+        var competition = await FindCompetitionAsync(cupId, date, withLeaderboardData: true);
         var cupOptions = _cupService.GetCupOptions(cupId);
 
         var teamTags = await _teamTags.GetTagsByPilotNameAsync();
@@ -118,11 +118,14 @@ public class CompetitionsController : ControllerBase
 
     private string DefaultCupId() => _cupService.GetEnabledCupIds().FirstOrDefault() ?? CupIds.OpenClass;
 
-    private async Task<Competition?> FindCompetitionAsync(string cupId, DateOnly? date)
+    private async Task<Competition?> FindCompetitionAsync(string cupId, DateOnly? date, bool withLeaderboardData = false)
     {
         var competitions = date.HasValue
             ? _db.Competitions.OnDate(date.Value.ToDateTime(TimeOnly.MinValue))
             : _db.Competitions.Active();
+
+        if (withLeaderboardData)
+            competitions = competitions.WithLeaderboardData().AsSplitQuery();
 
         return await competitions.ForCup(cupId).NewestFirst().FirstOrDefaultAsync();
     }
