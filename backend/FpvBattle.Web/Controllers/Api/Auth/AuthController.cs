@@ -60,8 +60,7 @@ public class AuthController : ControllerBase
         if (user is null)
             return Unauthorized();
 
-        await _tokenService.RevokeAsync(storedToken);
-        return await _tokenService.IssueTokensAsync(user);
+        return await _tokenService.RotateAsync(storedToken, user);
     }
 
     /// <summary>
