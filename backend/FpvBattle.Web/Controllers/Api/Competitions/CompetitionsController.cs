@@ -103,7 +103,7 @@ public class CompetitionsController : ControllerBase
     public async Task<TeamOverviewModel> TeamOverview([FromQuery] string? cupId = null, [FromQuery] DateOnly? date = null)
     {
         cupId ??= DefaultCupId();
-        var competition = await FindCompetitionAsync(cupId, date);
+        var competition = await FindCompetitionAsync(cupId, date, withLeaderboardData: true);
         var (from, to) = SeasonPeriod(date);
 
         var leaderboard = competition is null ? [] : await _teamLeaderboard.GetDailyAsync(competition);
