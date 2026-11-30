@@ -13,7 +13,7 @@ namespace FpvBattle.Web.Controllers.Api.Landing;
 public class LandingController : ControllerBase
 {
     private const string CacheKey = "landing-data";
-    private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(1);
 
     private readonly IApplicationDbContext _db;
     private readonly IMemoryCache _cache;
@@ -60,13 +60,24 @@ public class LandingController : ControllerBase
         var today = DateTime.Today;
         var startFrom = today.AddDays(-watchInPastDays);
 
-        var dailyPilotCounts = await _db.CompetitionResults.Where(r => r.Competition.State == CompetitionState.Closed)
-            .Where(r => r.Competition.StartedOn >= startFrom)
-            .Select(r => new { Day = r.Competition.StartedOn.Date, r.PilotId })
-            .Distinct()
-            .GroupBy(x => x.Day)
-            .Select(g => g.Count())
+        // Two simple indexed queries: joined in one query, SQLite scans every result ever recorded.
+        var competitionDays = await _db.Competitions
+            .Closed()
+            .Where(c => c.StartedOn >= startFrom)
+            .Select(c => new { c.Id, c.StartedOn })
+            .ToDictionaryAsync(c => c.Id, c => c.StartedOn.Date);
+
+        var competitionIds = competitionDays.Keys.ToList();
+
+        var results = await _db.CompetitionResults
+            .Where(r => competitionIds.Contains(r.CompetitionId))
+            .Select(r => new { r.CompetitionId, r.PilotId })
             .ToListAsync();
+
+        var dailyPilotCounts = results
+            .GroupBy(r => competitionDays[r.CompetitionId])
+            .Select(day => day.Select(r => r.PilotId).Distinct().Count())
+            .ToList();
 
         return dailyPilotCounts.Count == 0
             ? 0
