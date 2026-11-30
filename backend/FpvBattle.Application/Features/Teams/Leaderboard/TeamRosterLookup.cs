@@ -23,6 +23,7 @@ public class TeamRosterLookup
     {
         return await _db.TeamMembers
             .Where(m => m.User.PilotId != null && m.Team.Members.Count >= _settings.MinPublicTeamSize)
-            .ToDictionaryAsync(m => m.User.PilotId!.Value, m => m.TeamId, ct);
+            .Select(m => new { PilotId = m.User.PilotId!.Value, m.TeamId })
+            .ToDictionaryAsync(m => m.PilotId, m => m.TeamId, ct);
     }
 }
