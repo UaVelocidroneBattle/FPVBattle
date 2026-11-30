@@ -1,5 +1,7 @@
+using FpvBattle.Application.Features.Auth.Jobs;
 using FpvBattle.Application.Features.Auth.Models;
 using FpvBattle.Application.Features.Auth.Services;
+using FpvBattle.Application.Jobs;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +15,7 @@ public static class AuthServiceExtensions
 
         services.AddScoped<GoogleAuthService>();
         services.AddScoped<TokenService>();
+        services.AddScoped<IJobRegistrar, AuthJobRegistrar>();
 
         return services;
     }
