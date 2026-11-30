@@ -28,25 +28,22 @@ public class TokenService
 
     public async Task<AuthTokensModel> IssueTokensAsync(ApplicationUser user)
     {
-        var options = _options.Value;
-        var expiresAt = DateTime.UtcNow.AddMinutes(options.AccessTokenLifetimeMinutes);
-        var refreshToken = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(64));
-
-        _db.RefreshTokens.Add(new RefreshToken
-        {
-            UserId = user.Id,
-            TokenHash = Hash(refreshToken),
-            CreatedOn = DateTime.UtcNow,
-            ExpiresOn = DateTime.UtcNow.AddDays(options.RefreshTokenLifetimeDays)
-        });
+        var tokens = StageNewTokens(user);
         await _db.SaveChangesAsync();
 
-        return new AuthTokensModel
-        {
-            AccessToken = _accessTokenIssuer.CreateAccessToken(user, expiresAt),
-            AccessTokenExpiresAt = expiresAt,
-            RefreshToken = refreshToken
-        };
+        return tokens;
+    }
+
+    /// <summary>
+    /// Revokes the used refresh token and issues a new pair in one database write.
+    /// </summary>
+    public async Task<AuthTokensModel> RotateAsync(RefreshToken usedToken, ApplicationUser user)
+    {
+        usedToken.RevokedOn = DateTime.UtcNow;
+        var tokens = StageNewTokens(user);
+        await _db.SaveChangesAsync();
+
+        return tokens;
     }
 
     public async Task<RefreshToken?> FindActiveTokenAsync(string refreshToken)
@@ -62,6 +59,28 @@ public class TokenService
         token.RevokedOn = DateTime.UtcNow;
         _db.RefreshTokens.Update(token);
         await _db.SaveChangesAsync();
+    }
+
+    private AuthTokensModel StageNewTokens(ApplicationUser user)
+    {
+        var options = _options.Value;
+        var expiresAt = DateTime.UtcNow.AddMinutes(options.AccessTokenLifetimeMinutes);
+        var refreshToken = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(64));
+
+        _db.RefreshTokens.Add(new RefreshToken
+        {
+            UserId = user.Id,
+            TokenHash = Hash(refreshToken),
+            CreatedOn = DateTime.UtcNow,
+            ExpiresOn = DateTime.UtcNow.AddDays(options.RefreshTokenLifetimeDays)
+        });
+
+        return new AuthTokensModel
+        {
+            AccessToken = _accessTokenIssuer.CreateAccessToken(user, expiresAt),
+            AccessTokenExpiresAt = expiresAt,
+            RefreshToken = refreshToken
+        };
     }
 
     private static string Hash(string token)

@@ -7,6 +7,7 @@ Visitors can browse everything on the dashboard without an account. An account a
 - Google is the only sign-in method. The frontend gets a Google ID token, and `GoogleAuthService` validates it (`IGoogleTokenValidator`) and finds or creates the `ApplicationUser`.
 - The API then issues a short-lived JWT access token (15 minutes) and a refresh token (60 days) (`TokenService`, `Auth` settings).
 - Refresh tokens rotate: each refresh revokes the old token and issues a new pair. Signing out revokes the current token.
+- Revoked and expired refresh tokens are deleted nightly (04:45 UTC, `RefreshTokenCleanupJob`).
 - The admin dashboard has its own ASP.NET Identity login, separate from the dashboard's Google sign-in.
 - Accounts can hold ASP.NET Identity roles, given on the admin Users page. The only role today is `Conductor`, which lets a user restart the day's track (see [competitions.md](competitions.md#restarting-the-track)).
 
