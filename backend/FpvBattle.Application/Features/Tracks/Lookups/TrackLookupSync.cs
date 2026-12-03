@@ -32,6 +32,7 @@ public class TrackLookupSync
     {
         var sceneries = (await _velocidrone.ScenesAsync(ct)).DistinctBy(s => s.scenery_id).ToList();
         var officialTracks = (await _velocidrone.TracksAsync(ct)).DistinctBy(t => t.track_id).ToList();
+        var listedTracks = OnListedScenes(officialTracks, sceneries);
 
         var scenes = new LookupIndex<Scene>(await _db.Scenes.ToListAsync(ct), s => s.SceneId);
         var storedTracks = await _db.Tracks.ToListAsync(ct);
@@ -40,11 +41,11 @@ public class TrackLookupSync
         foreach (var scenery in sceneries)
             UpsertScene(scenes, scenery.scenery_id, scenery.scenery_name);
 
-        foreach (var officialTrack in officialTracks)
-            UpsertTrack(tracks, officialTrack, SceneOf(scenes, officialTrack.scenery_id));
+        foreach (var officialTrack in listedTracks)
+            UpsertTrack(tracks, officialTrack, scenes.Find(officialTrack.scenery_id)!);
 
         DeleteNotReturned(scenes, sceneries.Count, "scenes");
-        DeleteNotReturned(tracks, officialTracks.Count, "tracks");
+        DeleteNotReturned(tracks, listedTracks.Count, "tracks");
         await DequeueDeletedTracksAsync(storedTracks, ct);
 
         await _db.SaveChangesAsync(ct);
@@ -55,32 +56,33 @@ public class TrackLookupSync
         return new TrackLookupSyncResult(scenes.Counts, tracks.Counts);
     }
 
-    private Scene UpsertScene(LookupIndex<Scene> scenes, int velocidroneId, string name)
+    private static List<TrackDto> OnListedScenes(List<TrackDto> officialTracks, List<SceneryDto> sceneries)
+    {
+        var listedSceneIds = sceneries.Select(s => s.scenery_id).ToHashSet();
+        var onUnlistedScenes = officialTracks.Where(t => !listedSceneIds.Contains(t.scenery_id)).ToList();
+
+        if (onUnlistedScenes.Count > 0)
+        {
+            Log.Information("Skipping {TrackCount} official tracks on scenes {SceneIds}, which Velocidrone's scene list does not return",
+                onUnlistedScenes.Count, onUnlistedScenes.Select(t => t.scenery_id).Distinct().Order());
+        }
+
+        return officialTracks.Except(onUnlistedScenes).ToList();
+    }
+
+    private void UpsertScene(LookupIndex<Scene> scenes, int velocidroneId, string name)
     {
         if (scenes.Find(velocidroneId) is not { } scene)
         {
             scene = new Scene { SceneId = velocidroneId, Name = name };
             _db.Scenes.Add(scene);
             scenes.Added(velocidroneId, scene);
-            return scene;
+            return;
         }
 
         var changed = scene.Name != name;
         scene.Name = name;
         scenes.Returned(velocidroneId, scene, changed);
-
-        return scene;
-    }
-
-    private Scene SceneOf(LookupIndex<Scene> scenes, int velocidroneId)
-    {
-        if (scenes.WasReturned(velocidroneId))
-            return scenes.Find(velocidroneId)!;
-
-        Log.Warning("Velocidrone has official tracks on scene {SceneId}, which its scene list does not return", velocidroneId);
-
-        var name = scenes.Find(velocidroneId)?.Name ?? $"Scene {velocidroneId}";
-        return UpsertScene(scenes, velocidroneId, name);
     }
 
     private void UpsertTrack(LookupIndex<Track> tracks, TrackDto officialTrack, Scene scene)
