@@ -42,11 +42,13 @@ function createCompetitionStore(cupId: string): UseBoundStore<StoreApi<Competiti
       }
     },
     refresh: async () => {
-      if (get().state === 'Loading') return;
+      const { state, selectedDate } = get();
+      if (state !== 'Loaded') return;
 
       try {
-        const response = await api.getCompetitionOverview(cupId, get().selectedDate ?? undefined);
-        set({ state: 'Loaded', data: response.data });
+        const response = await api.getCompetitionOverview(cupId, selectedDate ?? undefined);
+        // Another day may have been picked while the refresh was in flight
+        if (get().selectedDate === selectedDate) set({ data: response.data });
       } catch {
         // Keep existing data on refresh failure — only initial load shows error state
       }

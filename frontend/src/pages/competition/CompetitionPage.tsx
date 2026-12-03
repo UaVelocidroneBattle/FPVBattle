@@ -22,8 +22,7 @@ import { bleedOnPhones, boardTitleRow } from '@/lib/layout';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import TeamBoards from './TeamBoards';
 import { COMPETITION_CLOSED, COMPETITION_STARTED } from '@/lib/competitionState';
-
-const TEN_MINUTES = 10 * 60 * 1000;
+import { useLiveRefresh } from '@/hooks/useLiveRefresh';
 
 /**
  * Today's board narrowed to some of its pilots (a country, a team): they are
@@ -94,12 +93,8 @@ function CupCompetition({ cupId }: { cupId: string }) {
         }
     }, [cupId]);
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            getCompetitionStore(cupId).getState().refresh();
-        }, TEN_MINUTES);
-        return () => clearInterval(interval);
-    }, [cupId]);
+    const isRunning = overview?.competition?.state === COMPETITION_STARTED;
+    useLiveRefresh(useStore.getState().refresh, isRunning);
 
     const [flat, setFlat] = useUrlFlag('flat');
     const [myTeamSelected, setMyTeamSelected] = useUrlFlag('team');
@@ -178,7 +173,7 @@ function CupCompetition({ cupId }: { cupId: string }) {
             </div>
 
             {teamMode ? (
-                <TeamBoards cupId={cupId} selectedDate={selectedDate} isEnded={isEnded} />
+                <TeamBoards cupId={cupId} selectedDate={selectedDate} isEnded={isEnded} isRunning={isRunning} />
             ) : (
                 <div className="grid lg:grid-cols-2 gap-8">
                     <div className="flex flex-col gap-3">
