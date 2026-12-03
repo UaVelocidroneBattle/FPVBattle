@@ -7,13 +7,13 @@ import { Error } from "@/components/ui/error.tsx";
 import { bleedOnPhones, boardTitleRow } from "@/lib/layout";
 import TeamLeaderboard from "./TeamLeaderboard";
 import TeamSeasonLeaderboard from "./TeamSeasonLeaderboard";
-
-const TEN_MINUTES = 10 * 60 * 1000;
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 interface TeamBoardsProps {
     cupId: string;
     selectedDate: string | null;
     isEnded: boolean;
+    isRunning: boolean;
 }
 
 function BoardTitle({ title, count }: { title: string; count: number }) {
@@ -30,7 +30,7 @@ function BoardTitle({ title, count }: { title: string; count: number }) {
 }
 
 /** Today's and the season's team leaderboards, shown in place of the pilots' ones in team mode. */
-function TeamBoards({ cupId, selectedDate, isEnded }: TeamBoardsProps) {
+function TeamBoards({ cupId, selectedDate, isEnded, isRunning }: TeamBoardsProps) {
     const { state, data } = getTeamCompetitionStore(cupId)(
         useShallow((state) => ({ state: state.state, data: state.data }))
     );
@@ -40,12 +40,7 @@ function TeamBoards({ cupId, selectedDate, isEnded }: TeamBoardsProps) {
         getTeamCompetitionStore(cupId).getState().load(selectedDate);
     }, [cupId, selectedDate]);
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            getTeamCompetitionStore(cupId).getState().refresh();
-        }, TEN_MINUTES);
-        return () => clearInterval(interval);
-    }, [cupId]);
+    useLiveRefresh(getTeamCompetitionStore(cupId).getState().refresh, isRunning);
 
     if (state === "Error") return <Error />;
     if (state !== "Loaded" || data === null) return <Spinner />;
