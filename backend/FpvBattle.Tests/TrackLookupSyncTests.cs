@@ -122,27 +122,32 @@ public class TrackLookupSyncTests : IDisposable
     }
 
     [Fact]
-    public async Task SyncAsync_ShouldCreatePlaceholderScene_WhenTrackSceneIsMissingFromTheSceneList()
+    public async Task SyncAsync_ShouldNotAddTrack_WhenItsSceneIsMissingFromTheSceneList()
     {
         _velocidrone.Scenes = [Scenery(1, "Known")];
         _velocidrone.Tracks = [OfficialTrack(101, "Known", sceneId: 1), OfficialTrack(102, "Orphan", sceneId: 44)];
 
-        await SyncAsync();
+        var result = await SyncAsync();
 
-        StoredTracks().Single(t => t.TrackId == 102).SceneName.Should().Be("Scene 44");
+        result.Tracks.Added.Should().Be(1);
+        StoredTracks().Should().ContainSingle(t => t.TrackId == 101);
+        StoredSceneNames().Should().Equal("Known");
     }
 
     [Fact]
-    public async Task SyncAsync_ShouldNameThePlaceholderScene_WhenTheSceneListReturnsItLater()
+    public async Task SyncAsync_ShouldSoftDeleteSceneAndItsTracks_WhenTheSceneListStopsReturningTheScene()
     {
-        _velocidrone.Scenes = [];
-        _velocidrone.Tracks = [OfficialTrack(101, "Race", sceneId: 44)];
+        _velocidrone.Scenes = [Scenery(1, "Kept"), Scenery(2, "Kept too"), Scenery(20, "Underground Carpark")];
+        _velocidrone.Tracks = [OfficialTrack(101, "Kept", sceneId: 1), OfficialTrack(102, "Kept too", sceneId: 2), OfficialTrack(103, "Twin Floors", sceneId: 20)];
         await SyncAsync();
 
-        _velocidrone.Scenes = [Scenery(44, "Dynamic Polyworld")];
-        await SyncAsync();
+        _velocidrone.Scenes = [Scenery(1, "Kept"), Scenery(2, "Kept too")];
+        var result = await SyncAsync();
 
-        StoredTracks().Single().SceneName.Should().Be("Dynamic Polyworld");
+        result.Scenes.Deleted.Should().Be(1);
+        result.Tracks.Deleted.Should().Be(1);
+        StoredTracks().Single(t => t.TrackId == 103)
+            .Should().BeEquivalentTo(new { IsDeleted = true, SceneIsDeleted = true, SceneName = "Underground Carpark" });
     }
 
     [Fact]

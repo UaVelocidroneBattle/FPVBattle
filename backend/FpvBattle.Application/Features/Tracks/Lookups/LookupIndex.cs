@@ -20,8 +20,6 @@ internal sealed class LookupIndex<T> where T : class, ISoftDeletable
 
     public LookupSyncCounts Counts { get; } = new();
 
-    public bool WasReturned(int id) => _returnedIds.Contains(id);
-
     public T? Find(int id) => _rows.GetValueOrDefault(id);
 
     public void Added(int id, T row)

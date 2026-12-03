@@ -57,7 +57,7 @@ A conductor is a user with the `Conductor` role. The `CanRestartTrack` policy gu
 Tracks and scenes are stored in the database (`Track`, `Scene`), keyed by their Velocidrone ids (`Scene.SceneId`, `Track.TrackId`; `Track.SceneId` is the foreign key to `Scene.Id`). `TrackLookupSync` is the only code that creates them. Each run it reads Velocidrone's scene list and official track list and:
 
 - adds new scenes and tracks, and updates changed names, track types and scenes;
-- creates a placeholder scene named `Scene <id>` for a track whose scene is missing from the scene list;
+- skips official tracks whose scene is missing from the scene list. Velocidrone still lists a few old tracks on retired scenes (3, 13, 19, 20 and 25 in December 2026), so those tracks are treated as removed together with their scene;
 - soft deletes (`IsDeleted`) scenes and tracks Velocidrone no longer returns, and restores them when they come back. Competitions and raced queue entries keep pointing at deleted tracks, so history still loads them, but `Available()` hides them from track selection. A deleted track that is still waiting in the queue is removed from it;
 - skips deletions of a kind when Velocidrone returns fewer than half of the available rows, which guards against a truncated response.
 
