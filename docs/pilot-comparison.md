@@ -1,6 +1,6 @@
 # Pilot comparison
 
-The Compare pilots page (`/statistics/performance`) puts two pilots side by side in one class. Anyone can use it; signed-in users with a linked pilot start as the reference.
+The Compare pilots page (`/statistics/performance`) puts two pilots side by side in one class. It is desktop only: phones get neither the menu item nor the profile link. Anyone can use it; signed-in users with a linked pilot start as the reference.
 
 ## Roles
 

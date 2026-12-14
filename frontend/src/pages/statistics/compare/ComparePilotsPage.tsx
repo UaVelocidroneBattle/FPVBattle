@@ -185,13 +185,9 @@ function HeadToHeadSection({ state, status, comparison, range, onRangeChange }: 
                 <p className="mb-3 text-xs text-slate-400">
                     How much faster one pilot was, as a share of the reference's time. Bars stop at 25%; hover a bar for the real times.
                 </p>
-                <div className="overflow-x-auto sm:overflow-visible">
-                    <div className="min-w-[560px] sm:min-w-0">
-                        <ChartContainer className="bg-none" height="340px" overflowVisible>
-                            <GapChart headToHead={comparison} />
-                        </ChartContainer>
-                    </div>
-                </div>
+                <ChartContainer className="bg-none" height="340px" overflowVisible>
+                    <GapChart headToHead={comparison} />
+                </ChartContainer>
             </section>
             <RaceLog key={`${comparison.reference.name}|${comparison.rival.name}|${range.key}`} headToHead={comparison} />
         </>

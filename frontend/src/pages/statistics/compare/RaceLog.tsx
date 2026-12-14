@@ -57,7 +57,7 @@ function RaceRow({ race }: { race: SharedRaceModel }) {
         <tr className="border-b border-slate-700/50 text-slate-300">
             <td className="py-2 pr-3 whitespace-nowrap text-slate-400">{formatDate(race.date)}</td>
             <td className="py-2 pr-3">
-                <span className="hidden text-slate-400 sm:inline">{race.sceneName} - </span>{race.trackName}
+                <span className="text-slate-400">{race.sceneName} - </span>{race.trackName}
             </td>
             <TimeCell time={race.referenceTime} faster={race.outcome === 'ReferenceAhead'} className={roles.reference.text} />
             <TimeCell time={race.rivalTime} faster={race.outcome === 'RivalAhead'} className={roles.rival.text} />

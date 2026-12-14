@@ -15,8 +15,8 @@ function CompareWithMeLink({ pilot }: CompareWithMeLinkProps) {
 
     return (
         <>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <Link to={comparePilotsPath(myPilot, pilot)} className="flex items-center gap-1.5 text-emerald-400 hover:underline">
+            <span aria-hidden="true" className="hidden text-slate-600 sm:inline">·</span>
+            <Link to={comparePilotsPath(myPilot, pilot)} className="hidden items-center gap-1.5 text-emerald-400 hover:underline sm:flex">
                 <ArrowLeftRight className="h-3.5 w-3.5" />
                 Compare with me
             </Link>
