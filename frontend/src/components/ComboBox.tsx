@@ -75,7 +75,7 @@ const Combobox = <T,>({ items, value, defaultCaption, getKey, getLabel, onSelect
                     <trigger.Chevron className={trigger.chevronClassName} />
                 </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-[200px] p-0 bg-slate-800 border-slate-700">
+            <PopoverContent align="end" className="w-[var(--radix-popover-trigger-width)] min-w-[200px] p-0 bg-slate-800 border-slate-700">
                 <Command className="bg-slate-800">
                     <CommandInput placeholder="Search ..." className="text-slate-200 placeholder:text-slate-500 border-slate-700" />
                     <CommandList className="scrollbar-slim">
