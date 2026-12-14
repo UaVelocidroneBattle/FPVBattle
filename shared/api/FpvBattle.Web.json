@@ -1725,6 +1725,175 @@
         }
       }
     },
+    "/api/comparison/Pilots": {
+      "get": {
+        "tags": [
+          "Comparison"
+        ],
+        "parameters": [
+          {
+            "name": "cupId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComparablePilotModel"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComparablePilotModel"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComparablePilotModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comparison/HeadToHead": {
+      "get": {
+        "tags": [
+          "Comparison"
+        ],
+        "parameters": [
+          {
+            "name": "cupId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pilot",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rival",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "schema": {
+              "default": "HalfYear",
+              "$ref": "#/components/schemas/ComparisonRange"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadToHeadModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadToHeadModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadToHeadModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comparison/Rivals": {
+      "get": {
+        "tags": [
+          "Comparison"
+        ],
+        "parameters": [
+          {
+            "name": "cupId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pilot",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "schema": {
+              "default": "HalfYear",
+              "$ref": "#/components/schemas/ComparisonRange"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuggestedRivalModel"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuggestedRivalModel"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuggestedRivalModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/Google": {
       "post": {
         "tags": [
@@ -1918,6 +2087,70 @@
           }
         }
       },
+      "ComparablePilotModel": {
+        "required": [
+          "name",
+          "country"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ComparedPilotModel": {
+        "required": [
+          "name",
+          "country",
+          "league",
+          "paceRank",
+          "racesFlown"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "league": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paceRank": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "racesFlown": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ComparisonRange": {
+        "enum": [
+          "Month",
+          "HalfYear",
+          "Year",
+          "All"
+        ]
+      },
       "CompetitionModel": {
         "required": [
           "id",
@@ -2094,7 +2327,10 @@
           "counts": {
             "type": "array",
             "items": {
-              "type": "integer",
+              "type": [
+                "null",
+                "integer"
+              ],
               "format": "int32"
             }
           }
@@ -2150,6 +2386,71 @@
         "properties": {
           "idToken": {
             "type": "string"
+          }
+        }
+      },
+      "HeadToHeadModel": {
+        "required": [
+          "reference",
+          "rival",
+          "referenceWins",
+          "rivalWins",
+          "ties",
+          "medianGapPercent",
+          "form",
+          "streak",
+          "races"
+        ],
+        "type": "object",
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/ComparedPilotModel"
+          },
+          "rival": {
+            "$ref": "#/components/schemas/ComparedPilotModel"
+          },
+          "referenceWins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rivalWins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "medianGapPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "form": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaceOutcome"
+            }
+          },
+          "streak": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WinStreakModel"
+              }
+            ]
+          },
+          "races": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedRaceModel"
+            }
           }
         }
       },
@@ -2230,7 +2531,10 @@
             ]
           },
           "points": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "gapToLeaderPercent": {
@@ -2593,7 +2897,10 @@
             "type": "string"
           },
           "globalRating": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "league": {
@@ -2788,7 +3095,10 @@
             "format": "int32"
           },
           "rankChange": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "league": {
@@ -2979,6 +3289,13 @@
           }
         }
       },
+      "RaceOutcome": {
+        "enum": [
+          "ReferenceAhead",
+          "RivalAhead",
+          "Tie"
+        ]
+      },
       "RatingModel": {
         "type": "object",
         "properties": {
@@ -3002,7 +3319,10 @@
             "$ref": "#/components/schemas/LeagueSettingsModel"
           },
           "requiredTracks": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           }
         }
@@ -3080,7 +3400,10 @@
             "type": "string"
           },
           "quadId": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           }
         }
@@ -3169,6 +3492,90 @@
           },
           "userId": {
             "type": "string"
+          }
+        }
+      },
+      "SharedRaceModel": {
+        "required": [
+          "date",
+          "trackName",
+          "sceneName",
+          "referenceTime",
+          "rivalTime",
+          "outcome",
+          "gapPercent",
+          "trendGapPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "trackName": {
+            "type": "string"
+          },
+          "sceneName": {
+            "type": "string"
+          },
+          "referenceTime": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rivalTime": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/RaceOutcome"
+          },
+          "gapPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "trendGapPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "SuggestedRivalModel": {
+        "required": [
+          "name",
+          "country",
+          "sharedRaces",
+          "medianGapPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sharedRaces": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "medianGapPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -3709,6 +4116,22 @@
             ]
           }
         }
+      },
+      "WinStreakModel": {
+        "required": [
+          "holder",
+          "length"
+        ],
+        "type": "object",
+        "properties": {
+          "holder": {
+            "$ref": "#/components/schemas/RaceOutcome"
+          },
+          "length": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       }
     }
   },
@@ -3751,6 +4174,9 @@
     },
     {
       "name": "Competitions"
+    },
+    {
+      "name": "Comparison"
     },
     {
       "name": "Auth"

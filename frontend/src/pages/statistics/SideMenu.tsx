@@ -59,7 +59,7 @@ const SideMenu = () => {
                     <li className="flex-1 lg:flex-none">
                         <SideMenuItem to="/statistics/daystreaks" icon={Flame} label="Day Streaks" />
                     </li>
-                    <li className="hidden sm:flex flex-1 lg:flex-none">
+                    <li className="flex-1 lg:flex-none">
                         <SideMenuItem to="/statistics/performance" icon={ChartNoAxesCombined} label="Compare pilots" />
                     </li>
                     <li className="hidden sm:flex flex-1 lg:flex-none">

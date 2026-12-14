@@ -10,6 +10,21 @@ export type ClaimPilotRequest = {
     pilotName: string;
 };
 
+export type ComparablePilotModel = {
+    name: string;
+    country: null | string;
+};
+
+export type ComparedPilotModel = {
+    name: string;
+    country: null | string;
+    league: null | string;
+    paceRank: null | number;
+    racesFlown: number;
+};
+
+export type ComparisonRange = 'Month' | 'HalfYear' | 'Year' | 'All';
+
 export type CompetitionModel = {
     id: string;
     startedOn: string;
@@ -61,7 +76,7 @@ export type CupModel = {
 export type CupParticipationModel = {
     cupId: string;
     cupName: string;
-    counts: Array<number>;
+    counts: Array<null | number>;
 };
 
 export type CurrentUserModel = {
@@ -79,6 +94,18 @@ export type DayStreakLeaderboardRow = {
 
 export type GoogleSignInRequest = {
     idToken: string;
+};
+
+export type HeadToHeadModel = {
+    reference: ComparedPilotModel;
+    rival: ComparedPilotModel;
+    referenceWins: number;
+    rivalWins: number;
+    ties: number;
+    medianGapPercent: null | string;
+    form: Array<RaceOutcome>;
+    streak: null | WinStreakModel;
+    races: Array<SharedRaceModel>;
 };
 
 export type InviteModel = {
@@ -101,7 +128,7 @@ export type LeaderboardResultModel = {
     modelName?: null | string;
     country: string;
     teamTag?: null | string;
-    points?: number;
+    points?: null | number;
     gapToLeaderPercent?: null | string;
 };
 
@@ -196,7 +223,7 @@ export type PilotAchievementModel = {
 export type PilotClassRatingModel = {
     cupId: string;
     className: string;
-    globalRating?: number;
+    globalRating?: null | number;
     league?: null | string;
     leagueColor?: null | string;
     ratingHistory: Array<PilotRatingHistoryPoint>;
@@ -239,7 +266,7 @@ export type PilotRatingModel = {
     averageGapPercent?: null | string;
     averageGapChange?: null | string;
     rank?: number;
-    rankChange?: number;
+    rankChange?: null | number;
     league?: null | string;
     teamTag?: null | string;
     qualification?: null | RatingQualification;
@@ -287,12 +314,14 @@ export type QueuedTrackReferenceModel = {
     id: string;
 };
 
+export type RaceOutcome = 'ReferenceAhead' | 'RivalAhead' | 'Tie';
+
 export type RatingModel = {
     calculatedOn?: string;
     ratings?: Array<PilotRatingModel>;
     droppedOutPilots?: Array<PilotRatingModel>;
     leagueSettings?: LeagueSettingsModel;
-    requiredTracks?: number;
+    requiredTracks?: null | number;
 };
 
 export type RatingQualification = {
@@ -316,7 +345,7 @@ export type SchedulableTrackModel = {
 export type ScheduleTrackModel = {
     cupId: string;
     trackId: string;
-    quadId?: number;
+    quadId?: null | number;
 };
 
 export type SchedulingCupModel = {
@@ -342,6 +371,24 @@ export type SetMemberRoleModel = {
     role: TeamRole;
     teamId: number;
     userId: string;
+};
+
+export type SharedRaceModel = {
+    date: string;
+    trackName: string;
+    sceneName: string;
+    referenceTime: number;
+    rivalTime: number;
+    outcome: RaceOutcome;
+    gapPercent: string;
+    trendGapPercent: string;
+};
+
+export type SuggestedRivalModel = {
+    name: string;
+    country: null | string;
+    sharedRaces: number;
+    medianGapPercent: string;
 };
 
 export type TeamDetailsModel = {
@@ -474,6 +521,11 @@ export type UpdateTeamModel = {
     name: string;
     tag: string;
     description?: null | string;
+};
+
+export type WinStreakModel = {
+    holder: RaceOutcome;
+    length: number;
 };
 
 export type GetApiTrackSchedulingOverviewData = {
@@ -1231,6 +1283,65 @@ export type GetApiCompetitionsTeamOverviewResponses = {
 };
 
 export type GetApiCompetitionsTeamOverviewResponse = GetApiCompetitionsTeamOverviewResponses[keyof GetApiCompetitionsTeamOverviewResponses];
+
+export type GetApiComparisonPilotsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        cupId?: string;
+    };
+    url: '/api/comparison/Pilots';
+};
+
+export type GetApiComparisonPilotsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ComparablePilotModel>;
+};
+
+export type GetApiComparisonPilotsResponse = GetApiComparisonPilotsResponses[keyof GetApiComparisonPilotsResponses];
+
+export type GetApiComparisonHeadToHeadData = {
+    body?: never;
+    path?: never;
+    query?: {
+        cupId?: string;
+        pilot?: string;
+        rival?: string;
+        range?: ComparisonRange;
+    };
+    url: '/api/comparison/HeadToHead';
+};
+
+export type GetApiComparisonHeadToHeadResponses = {
+    /**
+     * OK
+     */
+    200: HeadToHeadModel;
+};
+
+export type GetApiComparisonHeadToHeadResponse = GetApiComparisonHeadToHeadResponses[keyof GetApiComparisonHeadToHeadResponses];
+
+export type GetApiComparisonRivalsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        cupId?: string;
+        pilot?: string;
+        range?: ComparisonRange;
+    };
+    url: '/api/comparison/Rivals';
+};
+
+export type GetApiComparisonRivalsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SuggestedRivalModel>;
+};
+
+export type GetApiComparisonRivalsResponse = GetApiComparisonRivalsResponses[keyof GetApiComparisonRivalsResponses];
 
 export type PostApiAuthGoogleData = {
     body: GoogleSignInRequest;

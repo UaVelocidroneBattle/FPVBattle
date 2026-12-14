@@ -10,6 +10,7 @@ How FPV Battle works, one feature per file. For what the project is, see the [RE
 | [quad-of-the-day.md](quad-of-the-day.md) | How the day's quad is chosen and how it changes scoring |
 | [day-streaks.md](day-streaks.md) | Day streaks, freezies, admin freezes and warnings |
 | [leagues.md](leagues.md) | Pace rating (Global Rating) and monthly leagues |
+| [pilot-comparison.md](pilot-comparison.md) | The Compare pilots page: reference and rival, the gap, the record and suggested rivals |
 | [achievements.md](achievements.md) | How achievements are checked, and the full catalogue |
 | [teams.md](teams.md) | Teams, roles, invites, join requests, membership history and team competition |
 | [accounts.md](accounts.md) | Google sign-in, roles, fly-to-verify pilot linking, account deletion |
