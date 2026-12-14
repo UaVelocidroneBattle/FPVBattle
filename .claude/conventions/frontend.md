@@ -105,14 +105,12 @@ export const useTeamsStore = create<TeamsStore>()((set, get) => ({ /* ... */ }))
    const processed = useMemo(() => items.map(toRow), [items]);
    ```
 
-## URL ↔ store sync
+## State in the URL
 
-When a page's state is shareable through the URL (see `pages/statistics/performance/useUrlPilotSync.ts`), use the store-first pattern:
+When a page's selection should be shareable (a pilot, a cup, a filter), keep it in the URL with `useSearchParams` and make the URL the single source of truth. See `hooks/useUrlCountry.ts` and `pages/statistics/compare/useComparisonParams.ts`.
 
-1. The store is the source of truth.
-2. URL parameters, when present, override the store (sharing and bookmarks).
-3. Store changes update the URL, but don't clear an existing URL on the first render.
-4. Store changes trigger data fetching.
-5. Without URL parameters, the store stays as it is, so state persists across navigation.
+1. Read the selection from the URL on every render. A missing or unknown value reads as the default, so a hand-edited link still works.
+2. Setters write the URL with `{ replace: true }`: changing a filter is state, not navigation.
+3. Effects fetch from the values read out of the URL; the store only caches server answers, keyed by those values.
 
-Never write two independent effects that sync the URL and the store into each other.
+Never copy the URL into a store, or sync the two with effects in both directions.

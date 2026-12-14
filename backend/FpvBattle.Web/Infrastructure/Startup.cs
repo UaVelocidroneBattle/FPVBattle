@@ -122,7 +122,7 @@ public class Startup
             {
                 if (schema.Type.HasValue && schema.Type.Value.HasFlag(JsonSchemaType.Integer))
                 {
-                    schema.Type = JsonSchemaType.Integer;
+                    schema.Type = JsonSchemaType.Integer | (schema.Type.Value & JsonSchemaType.Null);
                     schema.Pattern = null;
                 }
                 return Task.CompletedTask;

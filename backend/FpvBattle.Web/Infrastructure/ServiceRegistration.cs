@@ -11,6 +11,7 @@ using FpvBattle.Application.Helpers;
 using FpvBattle.Application.Services;
 using FpvBattle.Application.Features.Achievements;
 using FpvBattle.Application.Features.Leagues;
+using FpvBattle.Application.Features.PilotComparison;
 using FpvBattle.Application.Features.QuadOfTheDay;
 using FpvBattle.Application.Services.Pilots;
 using FpvBattle.Application.Services.Statistics;
@@ -52,6 +53,7 @@ public static class ServiceRegistration
         services.AddCups(configuration);
         services.AddLeagues(configuration);
         services.AddQuadOfTheDay();
+        services.AddPilotComparison();
 
         return services;
     }

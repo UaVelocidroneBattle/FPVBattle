@@ -225,7 +225,7 @@ export const PAGE_META: Record<string, PageMeta> = {
     '/statistics/performance': {
         title: `Pilot Comparison${BRAND_SUFFIX}`,
         description:
-            'Compare Velocidrone pilots head to head across their FPV Battle results, ratings and day streaks.',
+            'Compare two Velocidrone pilots head to head in one FPV Battle class: races won, the typical gap, form and every race they flew together.',
     },
     '/pilot': {
         title: `Pilot Profile${BRAND_SUFFIX}`,

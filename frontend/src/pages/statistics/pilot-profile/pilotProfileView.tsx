@@ -11,6 +11,7 @@ import { countryName } from '@/lib/countries';
 import GapHistorySection from './GapHistorySection';
 import PilotTeam from './PilotTeam';
 import PatronBadge from './PatronBadge';
+import CompareWithMeLink from './CompareWithMeLink';
 
 const HeatmapChart = lazy(() => import('./HeatmapChart'));
 
@@ -64,6 +65,7 @@ const PilotProfileView = ({ profile, heatmapData, loadingState }: PilotProfileVi
                         <span>First race: {formatDate(profile.firstRaceDate)}</span>
                         <span aria-hidden="true" className="text-slate-600">·</span>
                         <span>Last race: {formatDate(profile.lastRaceDate)}</span>
+                        <CompareWithMeLink pilot={profile.name} />
                     </div>
                 </div>
                 <PilotTeam team={profile.team} />
