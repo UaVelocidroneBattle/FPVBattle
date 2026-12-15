@@ -64,7 +64,7 @@ export default function GapChart({ headToHead }: GapChartProps) {
                         tickSize: 0,
                         tickPadding: 8,
                         tickValues: bars.filter((_, index) => index % tickStep === 0).map((bar) => bar.race),
-                        format: (index) => formatDayAndMonth(races[Number(index)].date),
+                        format: (index) => dayLabelOf(races[Number(index)]),
                     }}
                     markers={[{ axis: 'y', value: 0, lineStyle: { stroke: 'rgba(203, 213, 225, 0.5)', strokeWidth: 1 } }]}
                     layers={['grid', 'axes', 'bars', 'markers', ClipMarks, TrendLine]}
@@ -82,6 +82,11 @@ export default function GapChart({ headToHead }: GapChartProps) {
             </div>
         </div>
     );
+}
+
+// The axis animates ticks of the previous selection out, so it can ask for a race the new one doesn't have.
+function dayLabelOf(race: SharedRaceModel | undefined): string {
+    return race ? formatDayAndMonth(race.date) : '';
 }
 
 function colorOf(race: SharedRaceModel): string {
