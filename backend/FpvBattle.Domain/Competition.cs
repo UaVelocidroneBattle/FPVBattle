@@ -23,8 +23,10 @@ public class Competition
     public virtual Track Track { get; set; }
     public string TrackId { get; set; }
 
+    public string? InitialResultsId { get; set; }
     public virtual TrackResults InitialResults { get; set; }
 
+    public string? CurrentResultsId { get; set; }
     public virtual TrackResults CurrentResults { get; set; }
 
     /// <summary>

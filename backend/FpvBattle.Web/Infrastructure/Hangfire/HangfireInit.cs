@@ -43,6 +43,7 @@ public class HangfireInit
         // RecurringJob.AddOrUpdate<YearResultsService>("Year results", x => x.Publish(), "15 11 2 1 *");
 
         RecurringJob.AddOrUpdate<ModelsService>("Update models", x => x.UpdateModelsAsync(), "33 3 * * *");
+        RecurringJob.AddOrUpdate<TrackResultsCleanupJob>("Cleanup unused leaderboard snapshots", x => x.ExecuteAsync(CancellationToken.None), "15 4 * * *");
 
         Log.Information("Registering feature-specific jobs");
         using (var scope = serviceProvider.CreateScope())

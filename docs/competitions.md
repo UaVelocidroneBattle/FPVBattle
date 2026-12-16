@@ -31,7 +31,21 @@ Between start and stop, two global jobs (`HangfireInit`) drive the day:
 
 **Sync track lookups** (`TracksJobRegistrar`) runs daily at 23:05 UTC, about an hour before the cups start. See [Track and scene lookups](#track-and-scene-lookups).
 
+**Cleanup unused leaderboard snapshots** runs daily at 04:15 UTC. See [Leaderboard snapshots](#leaderboard-snapshots).
+
 The `CompetitionConductor` class owns the start, stop and season steps. `ResultsUpdater` runs Update results and `LeaderboardPublisher` runs Publish current leaderboard. They share the `Competition` concurrency lock, so a leaderboard is never built from a half-saved update.
+
+### Leaderboard snapshots
+
+A competition points to two leaderboard snapshots (`TrackResults`, with one `TrackTime` per pilot): `InitialResults`, the board when it opened, and `CurrentResults`, the latest board, which becomes the final one at close. Every update that finds a change stores the whole board as a new snapshot and points `CurrentResults` at it. `ResultsUpdater` compares the next poll with `CurrentResults`, and the change itself is kept as a `TrackTimeDelta`.
+
+The board it replaced is never read again: the starting board plus the deltas rebuild any later board, apart from rank shifts of pilots who didn't fly. `TrackResultsCleanupJob` deletes every snapshot no competition points to, in batches of 10,000 times so the results update never waits long for the database. Running, closed and cancelled competitions all keep their first and last boards. Until December 2026 nothing deleted them, and they had grown to about 97% of the database.
+
+SQLite reuses the freed space but never shrinks the file, so the first cleanup needs these steps on production:
+
+1. Back up `db/app.db` (with its `-wal` file) before deploying.
+2. Deploy, then run the job once from the Hangfire dashboard instead of waiting for 04:15. On a copy of the December 2026 database it deleted about 2.2 million times in about 8 minutes on a laptop, holding the database for about 2 seconds per batch. Expect it to take longer on the server.
+3. Stop the container and run `VACUUM` on `app.db`. It takes a few seconds and shrinks the file to roughly a fifth of its size.
 
 ## Track selection
 

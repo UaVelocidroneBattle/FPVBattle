@@ -24,6 +24,8 @@ public interface IApplicationDbContext
     DbSet<TeamMembershipRequest> TeamMembershipRequests { get; }
     DbSet<Track> Tracks { get; }
     DbSet<Scene> Scenes { get; }
+    DbSet<TrackResults> TrackResults { get; }
+    DbSet<TrackTime> TrackTimes { get; }
     DbSet<TrackTimeDelta> TrackTimeDeltas { get; }
     DbSet<ApplicationUser> Users { get; }
     DbSet<UserNotification> UserNotifications { get; }
