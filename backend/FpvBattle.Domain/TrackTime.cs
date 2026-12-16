@@ -16,6 +16,8 @@ public class TrackTime
 
     public string Id { get; set; } = Guid.NewGuid().ToString();
 
+    public string? TrackResultsId { get; set; }
+
     public int Time { get; set; }
 
     public string PlayerName { get; set; }

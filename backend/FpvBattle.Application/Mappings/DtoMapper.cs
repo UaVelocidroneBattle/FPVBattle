@@ -12,6 +12,7 @@ public partial class DtoMapper
     [MapProperty(nameof(TrackTimeDto.user_id), nameof(TrackTime.UserId))]
     [MapProperty(nameof(TrackTimeDto.updated_at), nameof(TrackTime.UpdatedAt))]
     [MapProperty(nameof(TrackTimeDto.country), nameof(TrackTime.Country))]
+    [MapperIgnoreTarget(nameof(TrackTime.TrackResultsId))]
     public partial TrackTime MapTrackTime(TrackTimeDto timesDtos);
 
     private DateTime ConvertStringToDateTime(string stringDateTime)

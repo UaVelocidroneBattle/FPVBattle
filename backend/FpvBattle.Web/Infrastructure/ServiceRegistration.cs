@@ -42,6 +42,7 @@ public static class ServiceRegistration
         services.AddScoped<PilotPlatformsService>();
         services.AddScoped<PointsCalculator>();
         services.AddScoped<ModelsService>();
+        services.AddScoped<TrackResultsCleanupJob>();
         services.AddScoped<ILeaderboardCalculator, LeaderboardCalculator>();
         services.AddScoped<ParticipationStatisticsService>();
         services.AddScoped<PilotsCountStatisticsService>();
