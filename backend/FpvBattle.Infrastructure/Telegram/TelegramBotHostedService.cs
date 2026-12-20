@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Telegram.Bot;
+using Telegram.Bot.Exceptions;
 using Telegram.Bot.Polling;
 using Telegram.Bot.Types;
 
@@ -13,6 +14,7 @@ namespace FpvBattle.Infrastructure.Telegram;
 public class TelegramBotHostedService : IHostedService
 {
     private static readonly ILogger _log = Log.ForContext<TelegramBotHostedService>();
+    private static readonly TimeSpan DefaultRetryDelay = TimeSpan.FromSeconds(5);
 
     private readonly ITelegramBotClient? _client;
     private readonly IServiceProvider _serviceProvider;
@@ -95,9 +97,17 @@ public class TelegramBotHostedService : IHostedService
         await handler.OnUpdateAsync(botClient, update, cancellationToken);
     }
 
-    private Task HandleErrorAsync(ITelegramBotClient botClient, Exception exception, CancellationToken cancellationToken)
+    // The receiver retries as soon as this handler returns, so the delay here is the only pause between polls
+    // while Telegram is failing. Without it an outage turns into hundreds of requests and log entries a minute.
+    private static async Task HandleErrorAsync(ITelegramBotClient botClient, Exception exception, CancellationToken cancellationToken)
     {
-        _log.Error(exception, "Error in Telegram bot receiver");
-        return Task.CompletedTask;
+        var retryDelay = RetryDelayFor(exception);
+        _log.Error(exception, "Error in Telegram bot receiver, retrying in {RetryDelay}", retryDelay);
+        await Task.Delay(retryDelay, cancellationToken);
     }
+
+    private static TimeSpan RetryDelayFor(Exception exception) =>
+        exception is ApiRequestException { Parameters.RetryAfter: { } retryAfterSeconds }
+            ? TimeSpan.FromSeconds(retryAfterSeconds)
+            : DefaultRetryDelay;
 }
