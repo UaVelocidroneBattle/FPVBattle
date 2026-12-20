@@ -72,8 +72,10 @@ public static class TelemetryRegistration
         ["deployment.environment.name"] = environment.EnvironmentName,
     };
 
-    // /metrics is Prometheus polling, and /mcp holds a streaming connection open for minutes by design.
+    // /metrics is Prometheus polling, /api/health is uptime-probe polling,
+    // and /mcp holds a streaming connection open for minutes by design.
     private static bool IsTracedRequest(HttpContext context) =>
         !context.Request.Path.StartsWithSegments("/metrics") &&
+        !context.Request.Path.StartsWithSegments("/api/health") &&
         !context.Request.Path.StartsWithSegments("/mcp");
 }

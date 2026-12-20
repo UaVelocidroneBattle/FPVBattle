@@ -64,6 +64,8 @@ public class Startup
 
         services.AddDatabaseDeveloperPageExceptionFilter();
 
+        services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>();
+
         services.AddMemoryCache();
 
         services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
@@ -204,6 +206,9 @@ public class Startup
         });
 
         app.MapPrometheusScrapingEndpoint();
+
+        // Under /api because nginx only forwards /api, /metrics and /mcp to the app
+        app.MapHealthChecks("/api/health").DisableHttpMetrics();
     }
 
     private static void ConfigureLogging(WebApplicationBuilder builder)
