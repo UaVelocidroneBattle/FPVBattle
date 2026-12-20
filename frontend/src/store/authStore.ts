@@ -45,32 +45,44 @@ export const useAuthStore = create<AuthStore>()((set, get) => {
         set({ user: null, accessToken: null, accessTokenExpiresAt: null });
     };
 
-    // Refresh tokens are rotated server-side and valid only once, so concurrent
-    // callers must share a single in-flight refresh.
+    // Refresh tokens are rotated server-side and valid only once. Every tab shares the
+    // token through localStorage, so it is read fresh on each attempt.
+    const refreshWithStoredToken = async (): Promise<boolean> => {
+        const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+        if (!refreshToken) {
+            // Another tab signed out or lost the session: drop the stale tokens this tab still holds
+            if (get().accessToken !== null) clearSession();
+            return false;
+        }
+
+        try {
+            const response = await postApiAuthRefresh({ body: { refreshToken } });
+            if (response.data) {
+                applyTokens(response.data);
+                return true;
+            }
+
+            // A 429 or 5xx keeps the session and is retried later
+            if (response.response.status !== 401) return false;
+
+            // Another tab rotated the token while this request was in flight: use its token
+            if (localStorage.getItem(REFRESH_TOKEN_KEY) !== refreshToken) return refreshWithStoredToken();
+
+            clearSession();
+            return false;
+        } catch {
+            // Network error: keep the session and let a later call retry
+            return false;
+        }
+    };
+
+    // Concurrent callers in this tab share a single in-flight refresh.
     let refreshPromise: Promise<boolean> | null = null;
 
     const refresh = (): Promise<boolean> => {
-        refreshPromise ??= (async () => {
-            const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-            if (!refreshToken) return false;
-
-            try {
-                const response = await postApiAuthRefresh({ body: { refreshToken } });
-                if (!response.data) {
-                    // Only a rejected token ends the session; a 429 or 5xx is retried later
-                    if (response.response.status === 401) clearSession();
-                    return false;
-                }
-                applyTokens(response.data);
-                return true;
-            } catch {
-                // Network error — keep the session and let a later call retry
-                return false;
-            } finally {
-                refreshPromise = null;
-            }
-        })();
-
+        refreshPromise ??= refreshWithStoredToken().finally(() => {
+            refreshPromise = null;
+        });
         return refreshPromise;
     };
 
@@ -130,7 +142,6 @@ export const useAuthStore = create<AuthStore>()((set, get) => {
                 Date.now() < accessTokenExpiresAt - EXPIRY_MARGIN_MS;
 
             if (stillValid) return accessToken;
-            if (!localStorage.getItem(REFRESH_TOKEN_KEY)) return null;
 
             return (await refresh()) ? get().accessToken : null;
         },
