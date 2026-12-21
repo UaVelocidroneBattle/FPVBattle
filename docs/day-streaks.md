@@ -25,4 +25,4 @@ An admin can freeze a pilot's streak until a date (`Pilot.DayStreakFrozenUntil`,
 
 - **Day streak lose warning** (22:03 UTC) reminds pilots with a streak above 10 who haven't flown today, unless their streak is frozen (`DayStreakPotentialLose`).
 - Streak milestones award [achievements](achievements.md): 10, 20, 50, 75, 100, 150, 200, 250, 300, 365, 500 and 1000 days. The pilot with the longest streak ever (`MaxDayStreak`) holds the "President" achievement.
-- The Day Streaks statistics page shows the standings. Admins can correct a streak with the MCP tools `set_day_streak`, `recalculate_day_streak` and `add_freezie`.
+- The Day Streaks statistics page shows the standings. The MCP tool `get_pilot_streak` shows which recent days counted and where freezies went (see [mcp-tools.md](mcp-tools.md)).

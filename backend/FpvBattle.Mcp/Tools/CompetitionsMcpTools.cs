@@ -1,11 +1,14 @@
 using System.ComponentModel;
+using System.Globalization;
 using FpvBattle.Application.Features.Cups;
+using FpvBattle.Application.Helpers;
 using FpvBattle.Application.Persistence;
 using FpvBattle.Application.Persistence.Queries;
 using FpvBattle.Application.Services;
 using FpvBattle.Domain;
 using FpvBattle.Mcp.Dto;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using Serilog;
 
@@ -14,131 +17,161 @@ namespace FpvBattle.Mcp.Tools;
 [McpServerToolType]
 public class CompetitionsMcpTools
 {
+    private const string CupIdDescription = "Cup unique id, e.g. 'open-class' or 'whoop-class'";
+    private const string TopDescription = "How many leading rows to return, 1 to 50";
+    private const string PilotNameDescription = "Optional pilot name (case sensitive) to also return that pilot's row";
+    private const int MaxTop = 50;
+
     private static readonly ILogger Log = Serilog.Log.ForContext<CompetitionsMcpTools>();
-    private readonly TrackRestartService _trackRestartService;
     private readonly ICupService _cupService;
     private readonly IApplicationDbContext _db;
     private readonly ILeaderboardCalculator _leaderboardCalculator;
 
     public CompetitionsMcpTools(
         IApplicationDbContext db,
-        TrackRestartService trackRestartService,
         ICupService cupService,
         ILeaderboardCalculator leaderboardCalculator)
     {
         _db = db;
-        _trackRestartService = trackRestartService;
         _cupService = cupService;
         _leaderboardCalculator = leaderboardCalculator;
     }
 
     [McpServerTool]
     [Description("Get all enabled cup IDs configured in the system")]
-    public IEnumerable<string> GetCupIds()
+    public IEnumerable<string> GetCupIds() => _cupService.GetEnabledCupIds().ToList();
+
+    [McpServerTool]
+    [Description("Get the competition running right now in each cup: track, scene, closing time, quad of the day, how many pilots have flown and when the last new or improved time was registered. Times are UTC.")]
+    public async Task<List<CompetitionDto>> GetCurrentCompetitions()
     {
-        Log.Information("Fetching enabled cup IDs");
         var cupIds = _cupService.GetEnabledCupIds().ToList();
-        Log.Information("Found {Count} enabled cups", cupIds.Count);
-        return cupIds;
+
+        return await ToDtosAsync(_db.Competitions.Active().Where(comp => cupIds.Contains(comp.CupId)));
     }
 
     [McpServerTool]
-    [Description("Get a competition by starting date. One competition lasts one day. Current competition started today or yesterday depending on current time. Returns competition details including track name, start time, state (Open/Closed), and current results.")]
-    public async Task<CompetitionDto?> GetCompetition(
-        [Description("Cup unique id, e.g. 'open-class' or 'whoop-class'")] string cupId,
-        [Description("Date when the competition started")] DateTime startDate)
+    [Description("Get a cup's competition by the UTC date it started. A competition day starts at 00:03 UTC and closes at 00:01 UTC the next day. Returns track, scene, state (Started/Closed), closing time, quad of the day and how many pilots flew.")]
+    public async Task<CompetitionDto> GetCompetition(
+        [Description(CupIdDescription)] string cupId,
+        [Description("UTC date the competition started")] DateTime startDate)
     {
-        Log.Information("Getting competition for cup {CupId} on date {Date}", cupId, startDate);
+        EnsureCupExists(cupId);
+        Log.Information("Getting competition for cup {CupId} on {Date}", cupId, startDate);
 
-        var competition = await FetchCompetitionEntityAsync(cupId, startDate);
+        var competitions = await ToDtosAsync(_db.Competitions.NotCancelled().ForCup(cupId).OnDate(startDate));
 
-        if (competition is null)
-        {
-            Log.Warning("No competition found for cup {CupId} on date {Date}", cupId, startDate);
-            return null;
-        }
-
-        Log.Information("Returning competition {CompetitionId} for cup {CupId}", competition.Id, cupId);
-        return CompetitionDto.FromEntity(competition);
+        return competitions.FirstOrDefault() ?? throw NoCompetition(cupId, startDate);
     }
 
     [McpServerTool]
-    [Description("Get leaderboard for a competition by date. Returns ranked list of pilots with their lap times (in milliseconds), local/global ranks, earned points, and drone model used.")]
-    public async Task<List<CompetitionResultsDto>> GetLeaderboardForCompetition(
-        [Description("Cup unique id, e.g. 'open-class' or 'whoop-class'")] string cupId,
-        [Description("Date when the competition started")] DateTime startDate)
+    [Description("Get a day's leaderboard by the UTC date the competition started. Ranks and points are within the pilot's league. Times are lap times, points are final once the competition is closed.")]
+    public async Task<LeaderboardDto<DayLeaderboardRowDto>> GetLeaderboardForCompetition(
+        [Description(CupIdDescription)] string cupId,
+        [Description("UTC date the competition started")] DateTime startDate,
+        [Description(PilotNameDescription)] string? pilotName = null,
+        [Description(TopDescription)] int top = 10)
     {
-        Log.Information("Fetching leaderboard for cup {CupId} on date {Date}", cupId, startDate);
-
-        var competition = await FetchCompetitionEntityAsync(cupId, startDate);
-
-        if (competition is null)
-        {
-            Log.Warning("No competition found for cup {CupId} on date {Date}", cupId, startDate);
-            return [];
-        }
-
-        var leaderboard = _leaderboardCalculator.GetLeagueLeaderboard(competition);
-
-        Log.Information("Returning leaderboard with {PilotCount} pilots for cup {CupId}, competition {CompetitionId}",
-            leaderboard.Sum(l => l.Results.Count), cupId, competition.Id);
-
-        return leaderboard.SelectMany(l => l.Results).Select(CompetitionResultsDto.FromEntity).ToList();
-    }
-
-    private async Task<Competition?> FetchCompetitionEntityAsync(string cupId, DateTime startDate)
-    {
-        Log.Information("Fetching competition for cup {CupId} on date {Date}", cupId, startDate);
-
-        var startDay = startDate.Date;
-        var nextDay = startDay.AddDays(1);
+        EnsureCupExists(cupId);
+        Log.Information("Getting leaderboard for cup {CupId} on {Date}", cupId, startDate);
 
         var competition = await _db.Competitions
             .NotCancelled()
             .ForCup(cupId)
-            .InRange(startDay, nextDay)
-            .FirstOrDefaultAsync();
+            .OnDate(startDate)
+            .FirstOrDefaultAsync() ?? throw NoCompetition(cupId, startDate);
 
-        if (competition is null)
-        {
-            Log.Warning("No competition found for cup {CupId} on date {Date}", cupId, startDate);
-            return null;
-        }
+        var rows = _leaderboardCalculator.GetLeagueLeaderboard(competition)
+            .SelectMany(league => league.Results.Select(result => new DayLeaderboardRowDto(
+                result.LocalRank,
+                result.Pilot.Name,
+                league.League,
+                TrackTimeConverter.ToLapTime(result.TrackTime),
+                result.Points,
+                result.ModelName,
+                result.GapToLeaderPercent,
+                result.GlobalRank)))
+            .ToList();
 
-        Log.Information("Found competition {CompetitionId} for cup {CupId} on track {TrackName}, state: {State}",
-            competition.Id, cupId, competition.Track.Name, competition.State);
-
-        return competition;
+        return ToLeaderboard(rows, top, pilotName, row => row.Pilot);
     }
 
     [McpServerTool]
-    [Description("Get season leaderboard for a date range. Returns accumulated pilot rankings with total points and medal counts (gold/silver/bronze placements). Typically a season is one calendar month.")]
-    public async Task<List<LeagueSeasonLeaderboard>> GetSeasonLeaderboard(
-        [Description("Cup unique id, e.g. 'open-class' or 'whoop-class'")] string cupId,
-        [Description("Season start date (inclusive), e.g., first day of month")] DateTime from,
-        [Description("Season end date (inclusive), e.g., last day of month or today for current season")] DateTime to)
+    [Description("Get a cup's season standings. A season is one calendar month (UTC). Rank is within the pilot's league at the start of the season.")]
+    public async Task<LeaderboardDto<SeasonLeaderboardRowDto>> GetSeasonLeaderboard(
+        [Description(CupIdDescription)] string cupId,
+        [Description("Season month as yyyy-MM, e.g. '2026-12'")] string month,
+        [Description(PilotNameDescription)] string? pilotName = null,
+        [Description(TopDescription)] int top = 10)
     {
-        Log.Information("Fetching season leaderboard for cup {CupId} from {From} to {To}", cupId, from, to);
+        EnsureCupExists(cupId);
 
-        var results = await _leaderboardCalculator.GetSeasonLeaderboardAsync(cupId, from, to);
-        var totalCount = results.Sum(l => l.Results.Count);
+        if (!DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var seasonStart))
+            throw new McpException($"'{month}' is not a month in yyyy-MM format");
 
-        Log.Information("Returning season leaderboard with {PilotCount} pilots for cup {CupId}", totalCount, cupId);
+        Log.Information("Getting season leaderboard for cup {CupId}, {Month}", cupId, month);
 
-        return results;
+        var seasonEnd = seasonStart.AddMonths(1).AddTicks(-1);
+        var leagues = await _leaderboardCalculator.GetSeasonLeaderboardAsync(cupId, seasonStart, seasonEnd);
+
+        var rows = leagues
+            .SelectMany(league => league.Results.Select(result => new SeasonLeaderboardRowDto(
+                result.Rank,
+                result.PlayerName,
+                league.League,
+                result.Points,
+                result.Country)))
+            .ToList();
+
+        return ToLeaderboard(rows, top, pilotName, row => row.Pilot);
     }
 
-    [McpServerTool]
-    [Description("Cancel the current competition and start a new one, picking the track the same way the daily start does. Also starts a competition when none is running. Refused within 5 minutes of the cup's last restart.")]
-    public async Task<string> ChangeTrack([Description("Cup unique id, e.g. 'open-class' or 'whoop-class'")] string cupId)
+    private async Task<List<CompetitionDto>> ToDtosAsync(IQueryable<Competition> competitions)
     {
-        var result = await _trackRestartService.RestartAsync(cupId, restartedBy: null);
+        var rows = await competitions
+            .Select(comp => new
+            {
+                comp.CupId,
+                comp.State,
+                comp.StartedOn,
+                Track = comp.Track.Name,
+                Scene = comp.Track.Scene.Name,
+                QuadOfTheDay = comp.QuadOfTheDay != null ? comp.QuadOfTheDay.Name : null,
+                PilotsFlown = comp.TimeDeltas.Select(delta => delta.PilotId).Distinct().Count(),
+                LastTimeRegisteredAt = comp.TimeDeltas.Max(delta => (DateTime?)delta.Date)
+            })
+            .ToListAsync();
 
-        return result switch
-        {
-            TrackRestartResult.Restarted => $"Track change started for cup {cupId}, the new competition starts in a few seconds",
-            TrackRestartResult.RestartedMomentsAgo => $"The track in cup {cupId} was restarted moments ago, so nothing was changed",
-            _ => $"Cup {cupId} is not an enabled cup, so nothing was changed"
-        };
+        return rows
+            .Select(comp => new CompetitionDto(
+                comp.CupId,
+                comp.State.ToString(),
+                comp.StartedOn,
+                _cupService.GetCupOptions(comp.CupId).Schedule.GetClosingTime(comp.StartedOn),
+                comp.Track,
+                comp.Scene,
+                comp.QuadOfTheDay,
+                comp.PilotsFlown,
+                comp.LastTimeRegisteredAt))
+            .ToList();
     }
+
+    private static LeaderboardDto<TRow> ToLeaderboard<TRow>(
+        IReadOnlyList<TRow> rows, int top, string? pilotName, Func<TRow, string> pilotOf) where TRow : class
+    {
+        var requestedPilot = string.IsNullOrWhiteSpace(pilotName)
+            ? null
+            : rows.FirstOrDefault(row => string.Equals(pilotOf(row), pilotName.Trim(), StringComparison.Ordinal));
+
+        return new LeaderboardDto<TRow>(rows.Count, rows.Take(Math.Clamp(top, 1, MaxTop)).ToList(), requestedPilot);
+    }
+
+    private void EnsureCupExists(string cupId)
+    {
+        if (!_cupService.CupExists(cupId))
+            throw new McpException($"There is no cup '{cupId}'. Cups: {string.Join(", ", _cupService.GetEnabledCupIds())}");
+    }
+
+    private static McpException NoCompetition(string cupId, DateTime date) =>
+        new($"No competition ran in cup '{cupId}' on {date:yyyy-MM-dd}");
 }

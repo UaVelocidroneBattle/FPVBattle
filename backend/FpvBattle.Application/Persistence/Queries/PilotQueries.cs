@@ -12,6 +12,12 @@ public static class PilotQueries
             return allPilots.Where(p => p.Name == name || p.NameHistory.Select(r => r.OldName).Contains(name));
         }
 
+        public IQueryable<Pilot> NameContainsIgnoringCase(string fragment)
+        {
+            var escaped = fragment.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
+            return allPilots.Where(p => EF.Functions.Like(p.Name, $"%{escaped}%", @"\"));
+        }
+
         public IQueryable<IGrouping<string, Pilot>> GroupedByCountry()
         {
             return allPilots.Where(p => !string.IsNullOrEmpty(p.Country)).GroupBy(p => p.Country);

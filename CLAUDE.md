@@ -17,7 +17,7 @@ Every day the service picks a track and announces it in the chat channels. Pilot
 - **Teams**: pilots create and join teams. Public teams compete on the daily track with the average time of the members who flew. Team deletion is soft and memberships keep their history.
 - **Notifications**: in-app notifications next to the chat announcements.
 - **Patreon**: supporter sync, patron announcements, freezie rewards per tier and track scheduling.
-- **MCP server**: admin tools for Claude at `/mcp`.
+- **MCP server**: read-only data tools for Claude at `/mcp`, also meant for the AI support chat.
 
 ## Repository
 
