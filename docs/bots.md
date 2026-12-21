@@ -9,8 +9,8 @@ The chats are where the competition lives. Each cup posts to its own Telegram ch
 | Event | Message |
 |---|---|
 | `CompetitionStarted` | The new track, and the patron who picked it when it was [scheduled by a patron](track-scheduling.md). On Discord, also the track rating poll |
-| `CurrentResultUpdated` | New and improved times as they come in |
-| `IntermediateCompetitionResult` | The current leaderboard, every 2 hours when it changed |
+| `CurrentResultUpdated` | New and improved times as they come in. Discord posts them in the day's thread and also edits its leaderboard messages, one per league, so its leaderboard is always current |
+| `IntermediateCompetitionResult` | Telegram only: the current leaderboard, every 2 hours when it changed |
 | `CheerUp` | A nudge when nobody, or only one pilot, has flown yet |
 | `CompetitionFinished` | Final results and points |
 | `TempSeasonResults` / `SeasonFinished` | Season standings so far / the final podium |

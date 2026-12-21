@@ -21,4 +21,8 @@
       <ProjectReference Include="..\FpvBattle.Domain\FpvBattle.Domain.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <EmbeddedResource Include="Features\SupportChat\KnowledgeBase\knowledge-base.md" LogicalName="SupportChat.KnowledgeBase.md" />
+    </ItemGroup>
+
 </Project>

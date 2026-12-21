@@ -18,7 +18,7 @@ How FPV Battle works, one feature per file. For what the project is, see the [RE
 | [bots.md](bots.md) | What the Telegram and Discord bots post, and the Telegram commands |
 | [patreon.md](patreon.md) | Patreon sync, patron announcements and freezie rewards |
 | [track-scheduling.md](track-scheduling.md) | Admins and patrons scheduling tracks into a cup's queue, and the patron monthly limits per tier |
-| [support-chat.md](support-chat.md) | The AI support chat: settings on the admin page and their defaults |
+| [support-chat.md](support-chat.md) | The AI support chat: settings on the admin page and the plain-words knowledge base |
 | [mcp-tools.md](mcp-tools.md) | The read-only MCP tools at `/mcp`: what each returns and the rules they share |
 | [observability.md](observability.md) | OpenTelemetry traces, metrics and logs, OTLP export to Grafana Cloud, and the starter dashboard |
 
@@ -36,5 +36,6 @@ To record a new decision, copy [adr/template.md](adr/template.md) to the next nu
 ## Keeping docs current
 
 - Update a feature's doc together with the code that changes its behaviour.
+- When pilots would notice the change, update the support chat's [knowledge base](support-chat.md#knowledge-base) too.
 - Describe rules and behaviour, and name the classes that own them, so a reader can jump to the code.
 - Add a row to the table above when adding a feature doc.
