@@ -5,6 +5,7 @@ A day streak counts how many days in a row a pilot has flown. It exists to bring
 ## Counting
 
 - A day counts when the pilot posts a new or improved time in **any** enabled cup. The streak is shared across cups by design: flying open class or whoop class is enough.
+- A streak day runs from 00:02 to 00:02 UTC (`TrackTimeDeltaQueries.CountingForStreakDays`). The last results poll of a day runs at midnight, so its times are stamped a few seconds into the next day and must count for the day that just ended, and only for it.
 - The nightly job **Update pilots day streaks** (00:05 UTC, `PilotService.UpdatePilotDayStreaksAsync`) runs `Pilot.OnRaceFlown` for everyone who flew the previous day: the streak grows, `MaxDayStreak` and `TotalRaceDays` follow. The same job resets every pilot who missed the day (`ResetDayStreaksAsync`).
 - The streak logic lives on the `Pilot` entity and is covered by `DayStreakTests`.
 

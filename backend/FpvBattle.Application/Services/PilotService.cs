@@ -89,11 +89,9 @@ public class PilotService
     public async Task DayStreakPotentialLoseNotificationAsync()
     {
         var today = DateTime.UtcNow.Date;
-        var todayStart = today.AddMinutes(2);
-        var tomorrow = today.AddDays(1);
 
         var participatedPilotIds = await _db.TrackTimeDeltas
-            .Where(d => d.Date >= todayStart && d.Date < tomorrow)
+            .CountingForStreakDays(today, today)
             .Select(d => d.PilotId)
             .Distinct()
             .ToListAsync();
@@ -123,7 +121,7 @@ public class PilotService
         var yesterday = today.AddDays(-1);
 
         var pilotIds = await _db.TrackTimeDeltas
-            .Where(d => d.Date >= yesterday && d.Date < today.AddMinutes(2))
+            .CountingForStreakDays(yesterday, yesterday)
             .Select(d => d.PilotId)
             .Distinct()
             .ToListAsync();
