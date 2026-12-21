@@ -30,7 +30,7 @@ export const navItems: { path: string; label: Record<Language, string> }[] = [
     { path: 'achievements',    label: { ua: 'Achievements',      en: 'Achievements'      } },
     { path: 'teams',           label: { ua: 'Команди',           en: 'Teams'             } },
     { path: 'track-scheduling', label: { ua: 'Планування треків', en: 'Track Scheduling' } },
-    { path: 'support',         label: { ua: 'Підтримка',       en: 'Support'         } },
+    { path: 'support',         label: { ua: 'Підтримати нас',  en: 'Support Us'      } },
 ];
 
 export interface RulesContent {
