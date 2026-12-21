@@ -22,6 +22,7 @@ using FpvBattle.Application.Features.PilotBinding;
 using FpvBattle.Application.Features.Notifications;
 using FpvBattle.Application.Notifications;
 using ModelContextProtocol.AspNetCore;
+using FpvBattle.Application.Features.SupportChat;
 using FpvBattle.Application.Features.Teams;
 using FpvBattle.Application.Features.Tracks;
 using FpvBattle.Application.Services;
@@ -79,6 +80,7 @@ public class Startup
         services.AddNotifications();
         services.AddTeams(Configuration);
         services.AddTracks(Configuration);
+        services.AddSupportChat();
 
         services.AddControllersWithViews();
         services.AddApiRateLimiting(Configuration);

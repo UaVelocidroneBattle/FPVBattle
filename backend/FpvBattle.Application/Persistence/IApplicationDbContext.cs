@@ -18,6 +18,7 @@ public interface IApplicationDbContext
     DbSet<QuadModel> QuadModels { get; }
     DbSet<QueuedTrack> QueuedTracks { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<SupportChatSettings> SupportChatSettings { get; }
     DbSet<Team> Teams { get; }
     DbSet<TeamCompetitionResult> TeamCompetitionResults { get; }
     DbSet<TeamMember> TeamMembers { get; }

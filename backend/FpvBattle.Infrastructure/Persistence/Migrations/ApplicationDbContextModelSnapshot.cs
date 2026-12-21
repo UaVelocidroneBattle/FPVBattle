@@ -657,6 +657,66 @@ namespace FpvBattle.Infrastructure.Persistence.Migrations
                     b.ToTable("Scenes", (string)null);
                 });
 
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxMessageLength")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxOutputTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxToolCallsPerAnswer")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxTurnsPerConversation")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MessagesPerUserPerDay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MonthlyBudgetUsd")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UpdatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedOn")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("SupportChatSettings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Enabled = false,
+                            MaxMessageLength = 500,
+                            MaxOutputTokens = 600,
+                            MaxToolCallsPerAnswer = 3,
+                            MaxTurnsPerConversation = 10,
+                            MessagesPerUserPerDay = 30,
+                            Model = "claude-haiku-5-5",
+                            MonthlyBudgetUsd = 10m,
+                            UpdatedOn = new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
             modelBuilder.Entity("FpvBattle.Domain.Team", b =>
                 {
                     b.Property<int>("Id")
@@ -1303,6 +1363,16 @@ namespace FpvBattle.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatSettings", b =>
+                {
+                    b.HasOne("FpvBattle.Domain.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("UpdatedBy");
                 });
 
             modelBuilder.Entity("FpvBattle.Domain.TeamCompetitionResult", b =>
