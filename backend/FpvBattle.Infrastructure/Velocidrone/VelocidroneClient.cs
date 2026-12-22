@@ -12,7 +12,7 @@ public class VelocidroneClient : IVelocidroneClient
     public static readonly Uri BaseAddress = new("https://velocidrone.co.uk");
 
     private const string SimVersion = "1.16";
-    private const int SingleLapRaceMode = 6;
+    private const int ThreeLapRaceMode = 6;
     private const int MaxLeaderboardEntries = 2000;
 
     private static readonly ILogger Log = Serilog.Log.ForContext<VelocidroneClient>();
@@ -26,7 +26,7 @@ public class VelocidroneClient : IVelocidroneClient
 
     public async Task<ICollection<TrackTimeDto>> LeaderboardAsync(int trackId, CancellationToken cancellationToken = default)
     {
-        var payload = $"track_id={trackId}&sim_version={SimVersion}&offset=0&count={MaxLeaderboardEntries}&race_mode={SingleLapRaceMode}";
+        var payload = $"track_id={trackId}&sim_version={SimVersion}&offset=0&count={MaxLeaderboardEntries}&race_mode={ThreeLapRaceMode}";
         var form = new FormUrlEncodedContent([new KeyValuePair<string, string>("post_data", payload)]);
 
         var response = await PostAsync<LeaderboardDto>("api/leaderboard", form, cancellationToken);

@@ -8,7 +8,7 @@ All times in this knowledge base are UTC.
 
 1. Get Velocidrone from velocidrone.com.
 2. In Velocidrone, turn on Options → Main Settings → Auto Leaderboard Time Update: Yes, so every new best time is uploaded to the Velocidrone leaderboard by itself. Without it you have to upload your time manually in Velocidrone, otherwise FPV Battle can't see it.
-3. Fly the track of the day in Nemesis or Single Player mode, game type Single Class – Three Laps Race.
+3. Fly the track of the day in Nemesis or Single Player mode, game type Single Class – Three Laps Race. Your result is the total time of the whole three-lap race, so three laps of 20 seconds give about 60 seconds. The best single lap doesn't count. If you fly several races, the fastest one counts.
 4. **Sign in on the website with Google and link your Velocidrone pilot** (see Accounts). FPV Battle only counts times of pilots it knows. Pilots who raced here before accounts existed are already known and keep competing without an account. Everyone new needs an account and a linked pilot.
 
 ## Cups
