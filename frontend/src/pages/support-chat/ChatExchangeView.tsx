@@ -2,7 +2,12 @@ import { Suspense, lazy } from "react";
 import type { SupportChatRefusal } from "@/api/client";
 import type { ChatExchange } from "@/store/supportChatStore";
 
-const AnswerMarkdown = lazy(() => import("./AnswerMarkdown"));
+// The question is already spent, so an answer that can't be formatted (offline, or a new deploy) still shows as plain text.
+const AnswerMarkdown = lazy(() => import("./AnswerMarkdown").catch(() => ({ default: PlainAnswer })));
+
+function PlainAnswer({ text }: { text: string }) {
+    return <p className="whitespace-pre-wrap break-words">{text}</p>;
+}
 
 const REFUSAL_MESSAGES: Record<SupportChatRefusal, string> = {
     Disabled: "The support chat is switched off at the moment.",
@@ -22,7 +27,7 @@ function ChatExchangeView({ exchange: { question, answer, refusal } }: { exchang
             </p>
             <div className="border border-slate-700 bg-slate-800/50 px-4 py-3">
                 {answer !== null ? (
-                    <Suspense fallback={<p className="whitespace-pre-wrap break-words">{answer}</p>}>
+                    <Suspense fallback={<PlainAnswer text={answer} />}>
                         <AnswerMarkdown text={answer} />
                     </Suspense>
                 ) : refusal !== null ? (

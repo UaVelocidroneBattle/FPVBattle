@@ -59,10 +59,12 @@ public class SupportChatConversationsControllerTests : IDisposable
     [Theory]
     [InlineData("jack@", "jack@example.com")]
     [InlineData("whoop", "anna@example.com")]
+    [InlineData("там?", "anna@example.com")]
+    [InlineData("ФРІЗ", "jack@example.com")]
     public async Task Index_ShouldSearchUsersQuestionsAndAnswers(string search, string found)
     {
-        AddConversation("jack@example.com", ("What is a freezie?", "A saved day."));
-        AddConversation("anna@example.com", ("Which cups are there?", "Open Class and Whoop Class."));
+        AddConversation("jack@example.com", ("Що таке фріз?", "Збережений день."));
+        AddConversation("anna@example.com", ("Які змагання є там?", "Open Class and Whoop Class."), ("Дякую", null));
 
         var page = await IndexAsync(search);
 

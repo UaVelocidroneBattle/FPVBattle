@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using FpvBattle.Application.Features.SupportChat;
 using FpvBattle.Application.Persistence;
 using Microsoft.AspNetCore.Mvc;
@@ -33,12 +34,13 @@ public class SupportChatConversationsController : AdminControllerBase
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var pattern = $"%{search.Trim()}%";
+            // SQLite's LIKE ignores case for Latin letters only, and many questions are in Ukrainian.
+            var pattern = $"(?i){Regex.Escape(search.Trim())}";
 
             query = query.Where(x =>
-                EF.Functions.Like(x.User.Email!, pattern) ||
-                EF.Functions.Like(x.User.Pilot!.Name, pattern) ||
-                x.Conversation.Turns.Any(t => EF.Functions.Like(t.Question, pattern) || EF.Functions.Like(t.Answer!, pattern)));
+                Regex.IsMatch(x.User.Email!, pattern) ||
+                Regex.IsMatch(x.User.Pilot!.Name, pattern) ||
+                x.Conversation.Turns.Any(t => Regex.IsMatch(t.Question, pattern) || Regex.IsMatch(t.Answer!, pattern)));
         }
 
         var totalCount = await query.CountAsync(ct);
