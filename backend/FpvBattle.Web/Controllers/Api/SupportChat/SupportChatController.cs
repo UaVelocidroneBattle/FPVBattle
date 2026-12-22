@@ -21,13 +21,13 @@ public class SupportChatController : ControllerBase
         _supportChat = supportChat;
     }
 
+    /// <summary>Whether the chat is on, also for visitors, so the site links to it only when it is. A visitor has no questions left.</summary>
     [HttpGet("status")]
+    [AllowAnonymous]
     public async Task<ActionResult<SupportChatStatusModel>> Status(CancellationToken ct)
     {
-        if (await _userManager.GetUserAsync(User) is not { } user)
-            return Unauthorized();
-
-        var status = await _supportChat.GetStatusAsync(user.Id, ct);
+        var user = await _userManager.GetUserAsync(User);
+        var status = await _supportChat.GetStatusAsync(user?.Id, ct);
 
         return new SupportChatStatusModel
         {

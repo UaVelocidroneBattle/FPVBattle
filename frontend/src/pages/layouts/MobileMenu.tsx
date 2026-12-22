@@ -7,6 +7,7 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 import RestartTrackDialog from "@/components/track-restart/RestartTrackDialog";
 import { useCups } from "@/hooks/useCups";
 import { useAuthStore } from "@/store/authStore";
+import { useSupportChatStore } from "@/store/supportChatStore";
 import { SocialLinks, TeamsNavLink } from "./NavLinks";
 
 /** Full-width rows, so the whole line is the tap target, with the current page marked by an accent bar. */
@@ -62,6 +63,7 @@ function MobileMenu() {
     const [restarting, setRestarting] = useState(false);
     const close = () => setOpen(false);
     const user = useAuthStore((state) => state.user);
+    const isChatEnabled = useSupportChatStore((state) => state.status?.enabled ?? false);
     const { cups } = useCups();
 
     // While open the menu owns the screen: the page behind stays put and Escape dismisses it.
@@ -134,6 +136,9 @@ function MobileMenu() {
                                 <TeamsNavLink className={rowClass} onClick={close} />
                                 <NavLink to="/guide" className={rowClass} onClick={close}>Guide</NavLink>
                                 <NavLink to="/statistics" className={rowClass} onClick={close}>Statistics</NavLink>
+                                {user && isChatEnabled && (
+                                    <NavLink to="/support-chat" className={rowClass} onClick={close}>Support chat</NavLink>
+                                )}
                             </MenuGroup>
                         </div>
 

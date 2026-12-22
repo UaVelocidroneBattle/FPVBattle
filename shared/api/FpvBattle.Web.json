@@ -3796,6 +3796,9 @@
         }
       },
       "SupportChatAnswerModel": {
+        "required": [
+          "questionsLeftToday"
+        ],
         "type": "object",
         "properties": {
           "conversationId": {
@@ -3840,6 +3843,11 @@
         ]
       },
       "SupportChatStatusModel": {
+        "required": [
+          "enabled",
+          "questionsLeftToday",
+          "maxQuestionLength"
+        ],
         "type": "object",
         "properties": {
           "enabled": {

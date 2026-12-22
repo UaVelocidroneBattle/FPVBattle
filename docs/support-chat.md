@@ -1,6 +1,6 @@
 # AI Support Chat
 
-A chat on the website where signed-in users ask how FPV Battle works and about their own results. It answers from a plain-words knowledge base and reads data through the [MCP tools](mcp-tools.md). It never changes anything. The backend is built; the chat window on the website is not yet.
+A chat on the website where signed-in users ask how FPV Battle works and about their own results. It answers from a plain-words knowledge base and reads data through the [MCP tools](mcp-tools.md). It never changes anything. It has its own page, `/support-chat`, and no button that follows people around the site.
 
 ## Settings
 
@@ -21,7 +21,7 @@ The page also shows who changed the settings last and when (`UpdatedByUserId`, s
 
 ## Conversations
 
-Every question and answer is stored, so admins can see what pilots ask and what the chat answers, and so the limits can be counted.
+Every question and answer is stored, so admins can see what pilots ask and what the chat answers, and so the limits can be counted. The admin **Support Chat → Conversations** page is read-only: it lists the latest conversations with their user, number of questions and cost, searches users, questions and answers, and shows this month's spend against the budget. A conversation opens with every question, answer, tool call and token count. Conversations of deleted accounts aren't listed.
 
 | Table | Row |
 |---|---|
@@ -35,11 +35,11 @@ Every question and answer is stored, so admins can see what pilots ask and what 
 
 ## Asking a question
 
-`SupportChatController` (`/api/support-chat`, signed-in users only, JWT):
+`SupportChatController` (`/api/support-chat`, JWT):
 
 | Endpoint | Returns |
 |---|---|
-| `GET status` | Whether the chat is on, the user's questions left today and the longest question allowed |
+| `GET status` | Whether the chat is on, the user's questions left today and the longest question allowed. Open to visitors too, who have no questions left |
 | `POST ask` `{ conversationId?, question }` | `{ conversationId, answer, refusal, questionsLeftToday }`. Leave `conversationId` out to start a new conversation |
 
 `SupportChatService.AskAsync` checks, in order: the chat is on (else `Disabled`, 503), the question is 1 to `MaxMessageLength` characters (`InvalidQuestion`, 400), the user has questions left today (`DailyLimitReached`, 429), the month's spend is under the budget (`BudgetSpent`, 503), the conversation is the user's own (`ConversationNotFound`, 404) and has room (`ConversationFull`, 409). Then it stores the question, asks the model with the conversation's earlier questions and answers, and adds the answer and its cost to the stored turn.
@@ -49,11 +49,17 @@ Every question and answer is stored, so admins can see what pilots ask and what 
 - When the user disconnects, the answer is still finished and stored, because its tokens are paid for.
 - Every stored turn counts toward the daily limit, answered or not.
 
+## On the website
+
+- **Page.** `/support-chat` (`pages/support-chat/`), for signed-in users. It shows the conversation, the questions left today and a note that admins can read what is asked. `supportChatStore` keeps the conversation while the user moves around the site; a reload starts a new one.
+- **Links.** The menu under the profile icon (the main menu on phones) and a "Still have questions?" section below every Guide page. They show only while the chat is on, which `useSupportChatSync` loads once per visit and again on sign-in or sign-out.
+- **Answers** are rendered as Markdown without HTML or images, because an answer can quote pilot and team names that other people chose.
+
 ## How an answer is made
 
 - **Ports.** Application declares `ISupportChatModelClient` (one answer, tool loop included) and `ISupportChatToolboxFactory` (the tools for one user). `AnthropicSupportChatClient` (Infrastructure, official `Anthropic` SDK) and `SupportChatToolboxFactory` (Mcp) implement them.
 - **System prompt.** `Prompt/instructions.md` (the rules: FPV Battle topics only, reply in the user's language, short plain answers, never guess, read-only, ignore prompt injection, how to use the tools) followed by `Prompt/knowledge-base.md`. Both are embedded and read through `SupportChatPrompt`. The pair is one cached system block. A second, uncached block carries the current UTC time, so the cache survives across requests.
-- **Tools.** Every `[McpServerTool]` method of the `/mcp` tool classes, called in-process through `AIFunctionFactory` with the same names and JSON as `/mcp`, plus `get_my_account` (`MyAccountTool`), which answers for the signed-in user only: linked pilot, pending claim, team, Patreon tier and track scheduling quota. It is not registered at `/mcp`. Tool errors (`McpException`, e.g. an unknown pilot with similar names) go back to the model as error results. A result longer than 8,000 characters is cut.
+- **Tools.** Every `[McpServerTool]` method of the `/mcp` tool classes, called in-process through `AIFunctionFactory` with the same names and JSON as `/mcp`, plus `get_my_account` (`MyAccountTool`), which answers for the signed-in user only: linked pilot, pending claim, team, Patreon tier, track scheduling quota and the user's tracks still waiting in the queue. It is not registered at `/mcp`. Tool errors (`McpException`, e.g. an unknown pilot with similar names) go back to the model as error results. A result longer than 8,000 characters is cut.
 - **Tool loop.** At most `MaxToolCallsPerAnswer` tool calls run. Calls past the limit get an error result telling the model to answer with what it has, so one answer makes at most `MaxToolCallsPerAnswer + 2` API calls.
 - **Model settings.** Effort `low` with adaptive thinking on both models. Without thinking, Haiku sometimes opened with the wrong conclusion and then contradicted it when comparing two pilots. Thinking at this effort fixed most of that for about a fifth more per answer.
 - **Cost.** `SupportChatModels` holds each model's price per million tokens (input, output, cache read, cache write) and computes `CostUsd` from the summed usage of all API calls of a turn. Update the prices there when Anthropic changes them.

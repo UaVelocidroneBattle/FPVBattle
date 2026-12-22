@@ -1,11 +1,21 @@
+using System.Security.Claims;
 using System.Text.Json;
 using FluentAssertions;
+using FpvBattle.Application.Features.PilotBinding.Services;
 using FpvBattle.Application.Features.SupportChat;
+using FpvBattle.Application.Features.Teams;
+using FpvBattle.Application.Features.Teams.Services;
 using FpvBattle.Domain;
 using FpvBattle.Infrastructure.Persistence;
+using FpvBattle.Web.Controllers.Api.Profile;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 
 namespace FpvBattle.Tests.SupportChat;
 
@@ -214,6 +224,28 @@ public class SupportChatServiceTests : IDisposable
         (await _db.Set<SupportChatTurn>().AnyAsync()).Should().BeFalse();
     }
 
+    [Fact]
+    public async Task GetStatusAsync_ShouldTellVisitorsThatTheChatIsOn()
+    {
+        var status = await Service.GetStatusAsync(null, CancellationToken.None);
+
+        status.Enabled.Should().BeTrue();
+        status.QuestionsLeftToday.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task DeleteAccount_ShouldKeepTheMonthsSpend()
+    {
+        _model.Reply = new SupportChatModelReply("An answer", new SupportChatUsage(10_000, 0, 0, 0), []);
+        await Service.AskAsync(_user.Id, null, "My question", CancellationToken.None);
+
+        var deletion = await ProfileControllerOf(_user).DeleteAccount();
+
+        deletion.Should().BeOfType<NoContentResult>();
+        (await Service.SpentThisMonthAsync(CancellationToken.None)).Should().Be(0.001m);
+        ShouldHoldNoText(await _db.Set<SupportChatTurn>().SingleAsync());
+    }
+
     private static void ShouldHoldNoText(SupportChatTurn turn)
     {
         turn.Question.Should().BeEmpty();
@@ -226,6 +258,25 @@ public class SupportChatServiceTests : IDisposable
     {
         _db.Users.Remove(_user);
         await _db.SaveChangesAsync();
+    }
+
+    private ProfileController ProfileControllerOf(ApplicationUser user)
+    {
+        var db = CreateDb();
+        var userManager = new UserManager<ApplicationUser>(
+            new UserStore<ApplicationUser>(db), null!, null!, null!, null!, null!, null!, null!, null!);
+        var teams = new TeamService(db, Options.Create(new TeamSettings()), new RecordingPublisher());
+
+        return new ProfileController(userManager, new PilotBindingService(db), teams, Service, db)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, user.Id)], "test"))
+                }
+            }
+        };
     }
 
     // A context per call, like the app's requests.

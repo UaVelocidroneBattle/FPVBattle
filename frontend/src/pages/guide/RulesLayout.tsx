@@ -1,6 +1,7 @@
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { guidePath, useGuideLanguage, useLanguage, type Language } from '@/hooks/useLanguage';
-import { navItems } from './translations';
+import { useSupportChatStore } from '@/store/supportChatStore';
+import { internalLink, navItems, translations } from './translations';
 
 const FIRST_PAGE = navItems[0].path;
 
@@ -34,8 +35,22 @@ function LanguageToggle() {
     );
 }
 
+/** Below every guide page, for readers it left with a question. */
+function SupportChatHint() {
+    const t = translations[useGuideLanguage()];
+
+    return (
+        <section className="mt-8 border-t border-slate-700 pt-6 text-slate-200">
+            <h2 className="mb-2 text-lg font-semibold">{t.supportChatTitle}</h2>
+            <p className="mb-2">{t.supportChatText}</p>
+            {internalLink('/support-chat', t.supportChatLink)}
+        </section>
+    );
+}
+
 function RulesLayout() {
     const language = useGuideLanguage();
+    const isChatEnabled = useSupportChatStore((state) => state.status?.enabled ?? false);
 
     return (
         <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6 flex-1">
@@ -68,6 +83,7 @@ function RulesLayout() {
                 <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-6">
                     <div className="max-w-prose">
                         <Outlet />
+                        {isChatEnabled && <SupportChatHint />}
                     </div>
                 </div>
             </div>

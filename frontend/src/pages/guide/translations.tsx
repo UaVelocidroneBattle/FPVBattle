@@ -63,6 +63,9 @@ export interface RulesContent {
     achievementsText: string;
     supportTitle: string;
     supportText: ReactNode;
+    supportChatTitle: string;
+    supportChatText: string;
+    supportChatLink: string;
     trackSchedulingTitle: string;
     trackSchedulingIntro: ReactNode;
     trackSchedulingItems: ReactNode[];
@@ -154,6 +157,9 @@ export const translations: Record<Language, RulesContent> = {
         ],
         achievementsTitle: 'Achievements',
         achievementsText: 'У системі є набір achievements, який постійно розширюється. Вони видаються за досягнення певної кількості day streak, першого місця в гонці, тощо.',
+        supportChatTitle: 'Залишились питання?',
+        supportChatText: 'Запитайте в чаті підтримки. AI-асистент знає, як працює FPV Battle, і може подивитися ваші результати, day streak та лігу. Для цього потрібно увійти на сайт.',
+        supportChatLink: 'Відкрити чат підтримки',
         supportTitle: 'Підтримати нас',
         supportText: <>Ви можете підтримати проєкт на нашому {link('https://patreon.com/FPVBattle', 'Patreon')} для покриття різних витрат (хостинг, домен, кава, тощо). Патрони щомісяця отримують фрізи та можуть самі обирати треки для щоденних змагань: кнопка «Schedule a track» на сторінці щоденних змагань.</>,
         trackSchedulingTitle: 'Планування треків',
@@ -292,6 +298,9 @@ export const translations: Record<Language, RulesContent> = {
         ],
         achievementsTitle: 'Achievements',
         achievementsText: 'The system has a growing set of achievements, awarded for reaching certain day streak milestones, finishing in first place, and more.',
+        supportChatTitle: 'Still have questions?',
+        supportChatText: 'Ask in the support chat. An AI assistant knows how FPV Battle works and can look up your results, day streak and league. You need to be signed in.',
+        supportChatLink: 'Open the support chat',
         supportTitle: 'Support Us',
         supportText: <>You can support the project on our {link('https://patreon.com/FPVBattle', 'Patreon')} to help cover various costs (hosting, domain, coffee, etc.). Patrons get freezies every month and can pick tracks for the daily competition themselves with the "Schedule a track" button on the daily competition page.</>,
         trackSchedulingTitle: 'Track Scheduling',

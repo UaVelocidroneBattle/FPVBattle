@@ -225,6 +225,11 @@ a {
     padding: 18px 20px;
 }
 
+.chat-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .panel .table-responsive {
     margin: 0;
 }

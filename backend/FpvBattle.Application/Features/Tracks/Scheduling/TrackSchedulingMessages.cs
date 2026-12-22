@@ -8,6 +8,7 @@ public static class TrackSchedulingMessages
 {
     public const string PatronsOnly = "Scheduling tracks is a perk for Patreon supporters";
     public const string SignIn = PatronsOnly + ". Sign in to use it";
+    public const string SwitchedOff = "Track scheduling is switched off at the moment";
     public const string PilotNotLinked = "Link your Velocidrone pilot on your profile first";
     public const string TierNotIncluded = "Your Patreon tier doesn't include track scheduling";
     public const string CupNotAvailable = "This competition is not available";

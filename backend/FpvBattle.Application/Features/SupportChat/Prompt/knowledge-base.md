@@ -216,6 +216,7 @@ Telegram commands: `/help` lists commands, `/ct` (current track), `/p {name}` (a
 - **Statistics**: Global Rating, Day Streaks, pilots, countries, tracks history, and **Compare pilots** (desktop only), which compares two pilots' times on the races both finished.
 - **Teams**: browse teams, create or join one.
 - **Guide** (English and Ukrainian): Getting Started, How It Works, Global Rating, Leagues, Day Streak, Freezies, Quad of the Day, Achievements, Teams, Track Scheduling, Support Us.
+- **Support chat**: this chat. Signed-in users open it from the menu under their profile icon or from the bottom of any Guide page. Reloading the page starts a new conversation.
 
 ## Who to contact
 

@@ -2,7 +2,7 @@ using FpvBattle.Domain;
 
 namespace FpvBattle.Application.Features.SupportChat;
 
-public static class SupportChatQueries
+public static class SupportChatTurnQueries
 {
     extension(IQueryable<SupportChatTurn> turns)
     {

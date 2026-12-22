@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
+import { useSupportChatStore } from "@/store/supportChatStore";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import RestartTrackDialog from "@/components/track-restart/RestartTrackDialog";
 import GoogleSignInButton from "./GoogleSignInButton";
@@ -9,11 +10,12 @@ import { getInitials } from "./getInitials";
 /**
  * Header widget: Google sign-in button when signed out,
  * notification bell and initials avatar with a dropdown menu
- * (identity, Profile, Restart track for conductors, Sign out) when signed in.
+ * (identity, Profile, Support chat when it is on, Restart track for conductors, Sign out) when signed in.
  */
 
 function AuthControls() {
     const user = useAuthStore((state) => state.user);
+    const isChatEnabled = useSupportChatStore((state) => state.status?.enabled ?? false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [restarting, setRestarting] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -73,6 +75,15 @@ function AuthControls() {
                         >
                             Profile
                         </Link>
+                        {isChatEnabled && (
+                            <Link
+                                to="/support-chat"
+                                onClick={() => setMenuOpen(false)}
+                                className="block w-full px-4 py-2 text-left text-sm text-slate-300 transition-colors hover:text-emerald-400"
+                            >
+                                Support chat
+                            </Link>
+                        )}
                         {user.canRestartTrack && (
                             <button
                                 onClick={startRestart}

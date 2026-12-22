@@ -30,10 +30,10 @@ public class SupportChatService
         _toolboxes = toolboxes;
     }
 
-    public async Task<SupportChatStatus> GetStatusAsync(string userId, CancellationToken ct)
+    public async Task<SupportChatStatus> GetStatusAsync(string? userId, CancellationToken ct)
     {
         var settings = await _settings.GetAsync(ct);
-        var questionsLeft = await QuestionsLeftTodayAsync(userId, settings, DateTime.UtcNow, ct);
+        var questionsLeft = userId is null ? 0 : await QuestionsLeftTodayAsync(userId, settings, DateTime.UtcNow, ct);
 
         return new SupportChatStatus(settings.Enabled, questionsLeft, settings.MaxMessageLength);
     }
@@ -103,7 +103,7 @@ public class SupportChatService
         if (questionsLeft == 0)
             return Refuse(SupportChatRefusal.DailyLimitReached);
 
-        if (await SpentThisMonthAsync(now, ct) >= settings.MonthlyBudgetUsd)
+        if (await SpentThisMonthAsync(ct) >= settings.MonthlyBudgetUsd)
             return Refuse(SupportChatRefusal.BudgetSpent);
 
         var conversation = conversationId is { } id
@@ -184,8 +184,9 @@ public class SupportChatService
         return Math.Max(0, settings.MessagesPerUserPerDay - askedToday);
     }
 
-    private Task<decimal> SpentThisMonthAsync(DateTime now, CancellationToken ct)
+    public Task<decimal> SpentThisMonthAsync(CancellationToken ct)
     {
+        var now = DateTime.UtcNow;
         var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
         return _db.SupportChatTurns.AskedSince(monthStart).SumAsync(turn => turn.CostUsd, ct);
     }

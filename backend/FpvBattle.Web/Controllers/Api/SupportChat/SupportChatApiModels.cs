@@ -16,12 +16,12 @@ public class SupportChatAnswerModel
     public Guid? ConversationId { get; set; }
     public string? Answer { get; set; }
     public SupportChatRefusal? Refusal { get; set; }
-    public int QuestionsLeftToday { get; set; }
+    public required int QuestionsLeftToday { get; set; }
 }
 
 public class SupportChatStatusModel
 {
-    public bool Enabled { get; set; }
-    public int QuestionsLeftToday { get; set; }
-    public int MaxQuestionLength { get; set; }
+    public required bool Enabled { get; set; }
+    public required int QuestionsLeftToday { get; set; }
+    public required int MaxQuestionLength { get; set; }
 }

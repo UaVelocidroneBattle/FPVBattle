@@ -2,6 +2,7 @@ using System.Text.Json;
 using FluentAssertions;
 using FpvBattle.Application.Features.Cups;
 using FpvBattle.Application.Features.SupportChat;
+using FpvBattle.Application.Features.Tracks.Queue;
 using FpvBattle.Application.Features.Tracks.Scheduling;
 using FpvBattle.Application.Persistence;
 using FpvBattle.Application.Services;
@@ -18,6 +19,7 @@ public class SupportChatToolboxTests : McpToolsTestBase
 {
     private readonly ISupportChatToolbox _toolbox;
     private readonly ApplicationUser _user;
+    private readonly TrackSchedulingOptions _scheduling = new() { Enabled = true };
 
     public SupportChatToolboxTests()
     {
@@ -26,8 +28,10 @@ public class SupportChatToolboxTests : McpToolsTestBase
             .AddSingleton<ICupService>(Cups)
             .AddSingleton<IPilotProfileService>(Profiles)
             .AddSingleton<ILeaderboardCalculator>(Leaderboards)
-            .AddSingleton(Options.Create(new TrackSchedulingOptions()))
+            .AddSingleton(Options.Create(_scheduling))
             .AddSingleton<PatronQuotaPolicy>()
+            .AddSingleton<TrackQueueService>()
+            .AddSingleton<TrackSchedulingService>()
             .BuildServiceProvider();
 
         _user = new ApplicationUser { UserName = "jack@example.com", Email = "jack@example.com" };
@@ -51,10 +55,29 @@ public class SupportChatToolboxTests : McpToolsTestBase
         _user.PilotId = pilot.Id;
         Db.SaveChanges();
 
-        var result = await _toolbox.CallAsync("get_my_account", JsonDocument.Parse("{}").RootElement, CancellationToken.None);
+        (await GetMyAccountAsync()).GetProperty("pilot").GetString().Should().Be("Jack");
+    }
 
-        result.IsError.Should().BeFalse();
-        JsonDocument.Parse(result.Content).RootElement.GetProperty("pilot").GetString().Should().Be("Jack");
+    [Fact]
+    public async Task GetMyAccount_ShouldListTheUsersWaitingTracksWithTheirPlaces()
+    {
+        AddQueuedTrack("Admin's track", scheduledBy: null, Today);
+        AddQueuedTrack("My track", _user.Id, Today.AddHours(1));
+
+        var waiting = (await GetMyAccountAsync()).GetProperty("trackScheduling").GetProperty("waitingTracks").EnumerateArray().Single();
+
+        waiting.GetProperty("track").GetString().Should().Be("My track");
+        waiting.GetProperty("placeInQueue").GetInt32().Should().Be(2);
+    }
+
+    [Fact]
+    public async Task GetMyAccount_ShouldSayThatSchedulingIsSwitchedOff()
+    {
+        _scheduling.Enabled = false;
+
+        var scheduling = (await GetMyAccountAsync()).GetProperty("trackScheduling");
+
+        scheduling.GetProperty("cannotScheduleBecause").GetString().Should().Be(TrackSchedulingMessages.SwitchedOff);
     }
 
     [Fact]
@@ -85,5 +108,26 @@ public class SupportChatToolboxTests : McpToolsTestBase
 
         result.Content.Should().EndWith("(cut: the result was too long)");
         result.Content.Should().Contain("Pilot with quite a long Velocidrone name 60");
+    }
+
+    private async Task<JsonElement> GetMyAccountAsync()
+    {
+        var result = await _toolbox.CallAsync("get_my_account", JsonDocument.Parse("{}").RootElement, CancellationToken.None);
+
+        result.IsError.Should().BeFalse();
+        return JsonDocument.Parse(result.Content).RootElement;
+    }
+
+    private void AddQueuedTrack(string name, string? scheduledBy, DateTime addedOn)
+    {
+        var id = Db.Set<Track>().Count() + 1;
+        Db.Set<QueuedTrack>().Add(new QueuedTrack
+        {
+            CupId = OpenClass,
+            AddedOn = addedOn,
+            ScheduledByUserId = scheduledBy,
+            Track = new Track { TrackId = id, Name = name, Scene = new Scene { SceneId = id, Name = "Scene" } }
+        });
+        Db.SaveChanges();
     }
 }

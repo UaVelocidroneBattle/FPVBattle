@@ -400,15 +400,15 @@ export type SupportChatAnswerModel = {
     conversationId?: null | string;
     answer?: null | string;
     refusal?: null | SupportChatRefusal;
-    questionsLeftToday?: number;
+    questionsLeftToday: number;
 };
 
 export type SupportChatRefusal = 'Disabled' | 'InvalidQuestion' | 'DailyLimitReached' | 'BudgetSpent' | 'ConversationNotFound' | 'ConversationFull' | 'NoAnswer';
 
 export type SupportChatStatusModel = {
-    enabled?: boolean;
-    questionsLeftToday?: number;
-    maxQuestionLength?: number;
+    enabled: boolean;
+    questionsLeftToday: number;
+    maxQuestionLength: number;
 };
 
 export type TeamDetailsModel = {

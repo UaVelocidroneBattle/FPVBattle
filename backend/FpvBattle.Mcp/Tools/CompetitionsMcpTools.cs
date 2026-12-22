@@ -65,7 +65,7 @@ public class CompetitionsMcpTools
     }
 
     [McpServerTool]
-    [Description("Get a day's leaderboard by the UTC date the competition started. Ranks and points are within the pilot's league. Times are lap times, points are final once the competition is closed. GapToDaysTop3Percent compares a time with the average of the day's three fastest pilots across all leagues, not with the league's leader.")]
+    [Description("Get a day's leaderboard by the UTC date the competition started. Ranks and points are within the pilot's league. Times are lap times, points are final once the competition is closed. GapToDaysTop3Percent compares a time with the average of the day's three fastest pilots across all leagues, not with the league's leader. On a Quad of the Day only pilots who flew that quad set that average. It is null when fewer than three did.")]
     public async Task<LeaderboardDto<DayLeaderboardRowDto>> GetLeaderboardForCompetition(
         [Description(CupIdDescription)] string cupId,
         [Description("UTC date the competition started")] DateTime startDate,
