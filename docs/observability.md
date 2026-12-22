@@ -32,7 +32,8 @@ Optional standard settings also work, for example `OTEL_METRIC_EXPORT_INTERVAL` 
 2. In the stack, open **Connections → Add new connection → OpenTelemetry (OTLP)** and create a token with the `metrics:write`, `logs:write` and `traces:write` scopes.
 3. The page shows the environment variables to use. Copy `OTEL_EXPORTER_OTLP_ENDPOINT` (looks like `https://otlp-gateway-prod-<region>.grafana.net/otlp`) and `OTEL_EXPORTER_OTLP_HEADERS` (`Authorization=Basic%20...`).
 4. Add both as top-level keys to `appsettings.Production.json` on the server, next to the other secrets (or as container environment variables), and recreate the container.
-5. Import the starter dashboard [`grafana/fpv-battle-dashboard.json`](grafana/fpv-battle-dashboard.json) (**Dashboards → New → Import**) and pick the stack's Prometheus data source.
+5. Import the starter dashboard [`grafana/fpv-battle-dashboard.json`](grafana/fpv-battle-dashboard.json) (**Dashboards → New → Import**) and pick the stack's Prometheus, Loki and Tempo data sources. The Slow requests table lists server spans longer than 100 ms from Tempo. The Exceptions row counts log entries that carry an exception: the OpenTelemetry sink attaches `exception.type`, which Loki stores as `exception_type`.
+6. For the dashboard's Uptime row, create two Synthetic Monitoring HTTP checks (**Testing & synthetics → Synthetics**): `fpv-battle-frontend` on `https://fpv-battle.fun/` and `fpv-battle-api` on `https://velocidrone-bot.gorbach.dev/api/health`. The row reads their `probe_success` metric, and a check counts as up while at least one probe passes.
 
 Data shows up in Explore within a minute or two: metrics in the Prometheus data source (`job="FpvBattle.Web"`), logs in Loki (`{service_name="FpvBattle.Web"}`), and traces in Tempo (service `FpvBattle.Web`). Log lines carry the trace id, so a slow or failing request can be followed from its trace to its logs.
 

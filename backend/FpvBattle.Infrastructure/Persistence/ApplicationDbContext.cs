@@ -25,6 +25,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplica
     DbSet<QuadModel> IApplicationDbContext.QuadModels => Set<QuadModel>();
     DbSet<QueuedTrack> IApplicationDbContext.QueuedTracks => Set<QueuedTrack>();
     DbSet<RefreshToken> IApplicationDbContext.RefreshTokens => Set<RefreshToken>();
+    DbSet<SupportChatConversation> IApplicationDbContext.SupportChatConversations => Set<SupportChatConversation>();
+    DbSet<SupportChatSettings> IApplicationDbContext.SupportChatSettings => Set<SupportChatSettings>();
+    DbSet<SupportChatTurn> IApplicationDbContext.SupportChatTurns => Set<SupportChatTurn>();
     DbSet<Team> IApplicationDbContext.Teams => Set<Team>();
     DbSet<TeamCompetitionResult> IApplicationDbContext.TeamCompetitionResults => Set<TeamCompetitionResult>();
     DbSet<TeamMember> IApplicationDbContext.TeamMembers => Set<TeamMember>();

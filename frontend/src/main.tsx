@@ -27,6 +27,7 @@ import GlobalRatingPage from './pages/statistics/global-rating/GlobalRatingPage.
 import LegacyRedirect from './pages/LegacyRedirect.tsx'
 import LandingPage from './pages/landing/LandingPage.tsx'
 import ProfilePage from './pages/profile/ProfilePage.tsx'
+import SupportChatPage from './pages/support-chat/SupportChatPage.tsx'
 import TeamsPage from './pages/teams/TeamsPage.tsx'
 import { registerAuthInterceptor } from './api/authInterceptor.ts'
 
@@ -57,6 +58,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<MainLayout />}>
             <Route index element={<LandingPage />} />
             <Route path='profile' element={<ProfilePage />} />
+            <Route path='support-chat' element={<SupportChatPage />} />
             <Route path='teams/:teamId?' element={<TeamsPage />} />
             {/* Paths used before cup ids became the URL. */}
             <Route path='open' element={<Navigate to="/open-class" replace />} />

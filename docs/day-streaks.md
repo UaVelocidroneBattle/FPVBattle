@@ -5,6 +5,7 @@ A day streak counts how many days in a row a pilot has flown. It exists to bring
 ## Counting
 
 - A day counts when the pilot posts a new or improved time in **any** enabled cup. The streak is shared across cups by design: flying open class or whoop class is enough.
+- A streak day runs from 00:02 to 00:02 UTC (`TrackTimeDeltaQueries.CountingForStreakDays`). The last results poll of a day runs at midnight, so its times are stamped a few seconds into the next day and must count for the day that just ended, and only for it.
 - The nightly job **Update pilots day streaks** (00:05 UTC, `PilotService.UpdatePilotDayStreaksAsync`) runs `Pilot.OnRaceFlown` for everyone who flew the previous day: the streak grows, `MaxDayStreak` and `TotalRaceDays` follow. The same job resets every pilot who missed the day (`ResetDayStreaksAsync`).
 - The streak logic lives on the `Pilot` entity and is covered by `DayStreakTests`.
 
@@ -24,4 +25,4 @@ An admin can freeze a pilot's streak until a date (`Pilot.DayStreakFrozenUntil`,
 
 - **Day streak lose warning** (22:03 UTC) reminds pilots with a streak above 10 who haven't flown today, unless their streak is frozen (`DayStreakPotentialLose`).
 - Streak milestones award [achievements](achievements.md): 10, 20, 50, 75, 100, 150, 200, 250, 300, 365, 500 and 1000 days. The pilot with the longest streak ever (`MaxDayStreak`) holds the "President" achievement.
-- The Day Streaks statistics page shows the standings. Admins can correct a streak with the MCP tools `set_day_streak`, `recalculate_day_streak` and `add_freezie`.
+- The Day Streaks statistics page shows the standings. The MCP tool `get_pilot_streak` shows which recent days counted and where freezies went (see [mcp-tools.md](mcp-tools.md)).

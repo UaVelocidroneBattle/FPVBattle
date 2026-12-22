@@ -7,6 +7,22 @@
       "type": "datasource",
       "pluginId": "prometheus",
       "pluginName": "Prometheus"
+    },
+    {
+      "name": "DS_LOKI",
+      "label": "Loki",
+      "description": "Grafana Cloud Loki data source",
+      "type": "datasource",
+      "pluginId": "loki",
+      "pluginName": "Loki"
+    },
+    {
+      "name": "DS_TEMPO",
+      "label": "Tempo",
+      "description": "Grafana Cloud Tempo data source",
+      "type": "datasource",
+      "pluginId": "tempo",
+      "pluginName": "Tempo"
     }
   ],
   "__requires": [
@@ -32,6 +48,30 @@
       "type": "panel",
       "id": "stat",
       "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "state-timeline",
+      "name": "State timeline",
+      "version": ""
+    },
+    {
+      "type": "datasource",
+      "id": "loki",
+      "name": "Loki",
+      "version": "1.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "tempo",
+      "name": "Tempo",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "Table",
       "version": ""
     }
   ],
@@ -83,13 +123,373 @@
   "links": [],
   "panels": [
     {
+      "id": 15,
+      "type": "row",
+      "title": "Uptime",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Frontend uptime",
+      "description": "Share of time at least one probe reached `fpv-battle-frontend` (Synthetic Monitoring), over the dashboard range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.99
+              },
+              {
+                "color": "green",
+                "value": 0.999
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "avg_over_time((max(probe_success{job=\"fpv-battle-frontend\"}))[$__range:2m])"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "API uptime",
+      "description": "Share of time at least one probe reached `fpv-battle-api` (Synthetic Monitoring), over the dashboard range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.99
+              },
+              {
+                "color": "green",
+                "value": 0.999
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "avg_over_time((max(probe_success{job=\"fpv-battle-api\"}))[$__range:2m])"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "state-timeline",
+      "title": "Checks by probe",
+      "description": "Each Synthetic Monitoring check from each probe location: green when it passed, red when it failed.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 16,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "probe_success{job=~\"fpv-battle-.*\"}",
+          "legendFormat": "{{job}} · {{probe}}"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "Exceptions",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Exceptions (range)",
+      "description": "Log entries that carry an exception, over the dashboard range.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${DS_LOKI}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 4,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "queryType": "instant",
+          "expr": "sum(count_over_time({service_name=\"$job\"} | exception_type != \"\" [$__range])) or vector(0)"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Exceptions by type",
+      "description": "Log entries that carry an exception, grouped by exception type. Open the logs in Explore with the same filter to see the messages.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${DS_LOKI}"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 8,
+        "w": 20,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "queryType": "range",
+          "expr": "sum by (exception_type) (count_over_time({service_name=\"$job\"} | exception_type != \"\" [$__interval]))",
+          "legendFormat": "{{exception_type}}"
+        }
+      ]
+    },
+    {
       "id": 1,
       "type": "row",
       "title": "HTTP",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 16,
         "w": 24,
         "h": 1
       },
@@ -105,7 +505,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 1,
+        "y": 17,
         "w": 6,
         "h": 4
       },
@@ -160,7 +560,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 1,
+        "y": 17,
         "w": 6,
         "h": 4
       },
@@ -223,7 +623,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 1,
+        "y": 17,
         "w": 6,
         "h": 4
       },
@@ -286,7 +686,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 1,
+        "y": 17,
         "w": 6,
         "h": 4
       },
@@ -345,7 +745,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 5,
+        "y": 21,
         "w": 12,
         "h": 8
       },
@@ -393,7 +793,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 5,
+        "y": 21,
         "w": 12,
         "h": 8
       },
@@ -450,7 +850,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 29,
         "w": 12,
         "h": 8
       },
@@ -507,7 +907,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 13,
+        "y": 29,
         "w": 12,
         "h": 8
       },
@@ -546,13 +946,69 @@
       ]
     },
     {
+      "id": 22,
+      "type": "row",
+      "title": "Slow requests",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 23,
+      "type": "table",
+      "title": "Requests slower than 100 ms",
+      "description": "HTTP requests to the API that took longer than 100 ms, from Tempo traces. Click a trace id to open the whole trace.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "${DS_TEMPO}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Duration",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "${DS_TEMPO}"
+          },
+          "queryType": "traceql",
+          "query": "{resource.service.name=\"$job\" && kind=server && duration > 100ms}",
+          "limit": 100,
+          "tableType": "traces"
+        }
+      ]
+    },
+    {
       "id": 10,
       "type": "row",
       "title": "Hangfire jobs",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 48,
         "w": 24,
         "h": 1
       },
@@ -568,7 +1024,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 49,
         "w": 12,
         "h": 8
       },
@@ -620,7 +1076,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 22,
+        "y": 49,
         "w": 12,
         "h": 8
       },
@@ -668,7 +1124,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 57,
         "w": 12,
         "h": 8
       },
@@ -716,7 +1172,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 30,
+        "y": 57,
         "w": 12,
         "h": 8
       },

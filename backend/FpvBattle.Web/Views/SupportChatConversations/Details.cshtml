@@ -1,0 +1,49 @@
+@using System.Globalization
+@using FpvBattle.Web.Controllers.Admin.SupportChat
+@model SupportChatConversationViewModel
+
+@{
+    ViewData["Title"] = "Support Chat";
+}
+
+@functions {
+    static string Usd(decimal amount) => "$" + amount.ToString("0.0000", CultureInfo.InvariantCulture);
+}
+
+<p><a asp-action="Index">&larr; All conversations</a></p>
+
+<section class="panel">
+    <header class="panel-head">
+        <h2 class="panel-title">@(Model.PilotName ?? Model.UserEmail ?? "Deleted account")</h2>
+        <span class="text-muted small">@Model.UserEmail · @Model.StartedOn.ToString("dd.MM.yyyy HH:mm") UTC · @Usd(Model.CostUsd)</span>
+    </header>
+</section>
+
+@foreach (var turn in Model.Turns)
+{
+    <section class="panel">
+        <header class="panel-head">
+            <strong class="chat-text">@turn.Question</strong>
+            <span class="text-muted small text-nowrap">@turn.AskedOn.ToString("HH:mm")</span>
+        </header>
+        <div class="panel-body">
+            @if (turn.Answer is null)
+            {
+                <span class="badge bg-warning">No answer</span>
+            }
+            else
+            {
+                <div class="chat-text">@turn.Answer</div>
+            }
+
+            @if (turn.ToolCalls is not null)
+            {
+                <div class="chat-text mono text-muted small mt-3">@turn.ToolCalls</div>
+            }
+
+            <div class="text-muted small mt-3">
+                @turn.Model · @Usd(turn.CostUsd) · tokens: @turn.InputTokens in, @turn.OutputTokens out, @turn.CacheReadTokens cache read, @turn.CacheWriteTokens cache write
+            </div>
+        </div>
+    </section>
+}

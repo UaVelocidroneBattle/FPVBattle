@@ -1,0 +1,69 @@
+@using FpvBattle.Application.Features.SupportChat
+@using FpvBattle.Web.Controllers.Admin.SupportChat
+@model SupportChatSettingsViewModel
+
+@{
+    ViewData["Title"] = "Support Chat";
+}
+
+<partial name="_Alerts" />
+
+<section class="panel">
+    <header class="panel-head">
+        <h2 class="panel-title">Settings</h2>
+        @if (Model.UpdatedOn is { } updatedOn)
+        {
+            <span class="text-muted small">Last changed @updatedOn.ToString("dd.MM.yyyy HH:mm") by @(Model.UpdatedBy ?? "a deleted user")</span>
+        }
+    </header>
+    <div class="panel-body">
+        <form asp-action="Index" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="form-check form-switch mb-3">
+                <input asp-for="Enabled" class="form-check-input" role="switch" />
+                <label asp-for="Enabled" class="form-check-label">Chat is on for signed-in users</label>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Model" class="form-label mb-1"></label>
+                    <select asp-for="Model" class="form-select" asp-items="@(new SelectList(SupportChatModels.Ids))"></select>
+                    <span asp-validation-for="Model" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MonthlyBudgetUsd" class="form-label mb-1"></label>
+                    <input asp-for="MonthlyBudgetUsd" class="form-control" step="0.01" />
+                    <span asp-validation-for="MonthlyBudgetUsd" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MessagesPerUserPerDay" class="form-label mb-1"></label>
+                    <input asp-for="MessagesPerUserPerDay" class="form-control" />
+                    <span asp-validation-for="MessagesPerUserPerDay" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MaxMessageLength" class="form-label mb-1"></label>
+                    <input asp-for="MaxMessageLength" class="form-control" />
+                    <span asp-validation-for="MaxMessageLength" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MaxTurnsPerConversation" class="form-label mb-1"></label>
+                    <input asp-for="MaxTurnsPerConversation" class="form-control" />
+                    <span asp-validation-for="MaxTurnsPerConversation" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MaxToolCallsPerAnswer" class="form-label mb-1"></label>
+                    <input asp-for="MaxToolCallsPerAnswer" class="form-control" />
+                    <span asp-validation-for="MaxToolCallsPerAnswer" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MaxOutputTokens" class="form-label mb-1"></label>
+                    <input asp-for="MaxOutputTokens" class="form-control" />
+                    <span asp-validation-for="MaxOutputTokens" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-3">Save</button>
+        </form>
+    </div>
+</section>

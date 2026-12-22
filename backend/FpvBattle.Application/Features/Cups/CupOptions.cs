@@ -47,6 +47,17 @@ public class ScheduleOptions
     /// </summary>
     public string TimeZone { get; set; } = "UTC";
 
+    public static readonly TimeSpan StopBeforeStart = TimeSpan.FromMinutes(2);
+
+    public DateTime GetClosingTime(DateTime startedOn)
+    {
+        var closingTime = startedOn.Date + TimeSpan.Parse(StartTime) - StopBeforeStart;
+
+        while (closingTime <= startedOn)
+            closingTime = closingTime.AddDays(1);
+
+        return closingTime;
+    }
 }
 
 /// <summary>

@@ -657,6 +657,137 @@ namespace FpvBattle.Infrastructure.Persistence.Migrations
                     b.ToTable("Scenes", (string)null);
                 });
 
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatConversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "StartedOn");
+
+                    b.ToTable("SupportChatConversations", (string)null);
+                });
+
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxMessageLength")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxOutputTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxToolCallsPerAnswer")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxTurnsPerConversation")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MessagesPerUserPerDay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MonthlyBudgetUsd")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UpdatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedOn")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("SupportChatSettings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Enabled = false,
+                            MaxMessageLength = 500,
+                            MaxOutputTokens = 1500,
+                            MaxToolCallsPerAnswer = 6,
+                            MaxTurnsPerConversation = 10,
+                            MessagesPerUserPerDay = 30,
+                            Model = "claude-haiku-5-5",
+                            MonthlyBudgetUsd = 10m,
+                            UpdatedOn = new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatTurn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Answer")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("AskedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CacheReadTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CacheWriteTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("CostUsd")
+                        .HasPrecision(10, 6)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("InputTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OutputTokens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ToolCalls")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AskedOn");
+
+                    b.HasIndex("ConversationId");
+
+                    b.ToTable("SupportChatTurns", (string)null);
+                });
+
             modelBuilder.Entity("FpvBattle.Domain.Team", b =>
                 {
                     b.Property<int>("Id")
@@ -1305,6 +1436,35 @@ namespace FpvBattle.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatConversation", b =>
+                {
+                    b.HasOne("FpvBattle.Domain.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatSettings", b =>
+                {
+                    b.HasOne("FpvBattle.Domain.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("UpdatedBy");
+                });
+
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatTurn", b =>
+                {
+                    b.HasOne("FpvBattle.Domain.SupportChatConversation", "Conversation")
+                        .WithMany("Turns")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+                });
+
             modelBuilder.Entity("FpvBattle.Domain.TeamCompetitionResult", b =>
                 {
                     b.HasOne("FpvBattle.Domain.Competition", "Competition")
@@ -1499,6 +1659,11 @@ namespace FpvBattle.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("FpvBattle.Domain.Scene", b =>
                 {
                     b.Navigation("Tracks");
+                });
+
+            modelBuilder.Entity("FpvBattle.Domain.SupportChatConversation", b =>
+                {
+                    b.Navigation("Turns");
                 });
 
             modelBuilder.Entity("FpvBattle.Domain.Team", b =>

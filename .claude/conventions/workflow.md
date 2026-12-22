@@ -10,6 +10,8 @@
 ## Commits
 
 - Commit only when the user asks, even when the feature is done. The `.claude/hooks/confirm-git-commit.js` hook asks for confirmation on every `git commit`.
+- Before every commit, stage the changes and run the `code-reviewer` agent (`.claude/agents/code-reviewer.md`) in a fresh context. Its prompt is only "Review the staged changes.": don't explain what was done or why, and never use a fork, which would inherit the conversation.
+- Fix the blockers it finds and run it again before committing. Tell the user its verdict and any finding you chose not to fix.
 - Keep commit messages concise and clean.
 
 ## GitHub issues

@@ -1,13 +1,11 @@
 using System.ComponentModel;
-using System.Text.Json;
-using FpvBattle.Application.Notifications;
 using FpvBattle.Application.Persistence;
 using FpvBattle.Application.Persistence.Queries;
 using FpvBattle.Application.Services.Pilots;
-using FpvBattle.Application.Services.Pilots.Models;
 using FpvBattle.Domain;
-using MediatR;
+using FpvBattle.Mcp.Dto;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using Serilog;
 
@@ -16,185 +14,134 @@ namespace FpvBattle.Mcp.Tools;
 [McpServerToolType]
 public class PilotsMcpTools
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private const string PilotNameDescription = "Exact pilot name. Names are case sensitive: use FindPilot when unsure";
+    private const int MaxMatches = 5;
+    private const int RecentFreeziesShown = 10;
+    private const int RecentDaysShown = 7;
+
     private static readonly ILogger Log = Serilog.Log.ForContext<PilotsMcpTools>();
     private readonly IApplicationDbContext _db;
     private readonly IPilotProfileService _pilotProfileService;
-    private readonly IPublisher _publisher;
 
-    public PilotsMcpTools(
-        IApplicationDbContext db,
-        IPilotProfileService pilotProfileService,
-        IPublisher publisher)
+    public PilotsMcpTools(IApplicationDbContext db, IPilotProfileService pilotProfileService)
     {
         _db = db;
         _pilotProfileService = pilotProfileService;
-        _publisher = publisher;
     }
 
     [McpServerTool]
-    [Description("Get a list of all registered pilots in the FPV Battle system.")]
-    public async Task<string> GetAllPilots()
+    [Description("Find pilots by a part of their name, ignoring case. Returns at most 5 pilots, an exact match first, then the most recently active. Use it before other pilot tools when the exact spelling is unknown.")]
+    public async Task<List<PilotMatchDto>> FindPilot([Description("Full name or a part of it")] string name)
     {
-        Log.Information("Getting all pilots");
+        var fragment = name.Trim();
 
-        var result = await _db.Pilots
-            .OrderBy(p => p.Name)
-            .Select(p => new
-            {
-                p.Name,
-                p.DayStreak,
-                p.MaxDayStreak,
-                p.LastRaceDate
-            })
+        if (fragment.Length == 0)
+            throw new McpException("Give at least one character of the pilot's name");
+
+        Log.Information("Finding pilots matching {Fragment}", fragment);
+
+        var exactMatch = await _db.Pilots.FindByNameAsync(fragment);
+        var exactMatchId = exactMatch?.Id;
+
+        var similar = await _db.Pilots
+            .NameContainsIgnoringCase(fragment)
+            .Where(pilot => pilot.Id != exactMatchId)
+            .OrderByDescending(pilot => pilot.LastRaceDate)
+            .Take(MaxMatches)
             .ToListAsync();
 
-        Log.Information("Retrieved {Count} pilots", result.Count);
-
-        return JsonSerializer.Serialize(result, JsonOptions);
+        return (exactMatch is null ? similar : similar.Prepend(exactMatch))
+            .Take(MaxMatches)
+            .Select(pilot => new PilotMatchDto(pilot.Name, pilot.Country, pilot.LastRaceDate))
+            .ToList();
     }
 
     [McpServerTool]
-    [Description("Get detailed profile information for a specific pilot by name, including statistics and achievements")]
-    public async Task<PilotProfileModel> GetPilotProfile([Description("The name of the pilot")] string pilotName)
+    [Description("Get a pilot's public profile: country, race days, day streak, spare freezies, patron and team, the rating and league in each cup, and the achievements earned.")]
+    public async Task<PilotProfileDto> GetPilotProfile([Description(PilotNameDescription)] string pilotName)
     {
         Log.Information("Getting profile for pilot {PilotName}", pilotName);
 
-        if (string.IsNullOrWhiteSpace(pilotName))
-        {
-            throw new ArgumentException("'pilotName' cannot be null or empty.");
-        }
+        var profile = await _pilotProfileService.GetPilotProfileAsync(pilotName, CancellationToken.None)
+                      ?? throw await PilotNotFoundAsync(pilotName);
 
-        var profile = await _pilotProfileService.GetPilotProfileAsync(pilotName, CancellationToken.None);
-
-        if (profile is null)
-        {
-            Log.Warning("Pilot {PilotName} not found", pilotName);
-            throw new Exception("Pilot not found");
-        }
-
-        Log.Information("Retrieved profile for pilot {PilotName}", pilotName);
-
-        return profile;
+        return new PilotProfileDto(
+            profile.Name,
+            profile.Country,
+            profile.FirstRaceDate,
+            profile.LastRaceDate,
+            profile.TotalRaceDays,
+            profile.CurrentDayStreak,
+            profile.MaxDayStreak,
+            profile.AvailableFreezes,
+            profile.IsPatron,
+            profile.Team?.Name,
+            profile.ClassRatings
+                .Select(rating => new PilotClassDto(rating.CupId, rating.ClassName, rating.GlobalRating, rating.League))
+                .ToList(),
+            profile.Achievements
+                .Where(achievement => achievement.AchievedOn.HasValue)
+                .OrderByDescending(achievement => achievement.AchievedOn)
+                .Select(achievement => new PilotAchievementDto(achievement.Title, achievement.AchievedOn!.Value))
+                .ToList());
     }
 
     [McpServerTool]
-    [Description("Recalculate the current day streak for a pilot based on their actual delta history. Walks back from yesterday until a day with no activity is found. Returns the recalculated value without saving it.")]
-    public async Task<string> RecalculateDayStreak(
-        [Description("The name of the pilot")] string pilotName)
+    [Description("Get a pilot's day streak: the streak, the last 7 UTC days with whether each counted (today first, still open), spare freezies, the streak that earns the next freezie, an admin freeze date if any, and recent freezies earned and spent. The streak number itself is updated nightly at 00:05 UTC for the day before.")]
+    public async Task<PilotStreakDto> GetPilotStreak([Description(PilotNameDescription)] string pilotName)
     {
-        Log.Information("Recalculating day streak for pilot {PilotName}", pilotName);
+        Log.Information("Getting day streak for pilot {PilotName}", pilotName);
 
-        if (string.IsNullOrEmpty(pilotName))
-            throw new ArgumentException("'pilotName' cannot be null or empty.");
+        var pilot = await FindPilotWithFreeziesAsync(pilotName);
+        var today = DateTime.UtcNow.Date;
+        var firstDay = today.AddDays(1 - RecentDaysShown);
 
-        var pilot = await _db.Pilots
-            .ByName(pilotName)
-            .FirstOrDefaultAsync();
-
-        if (pilot is null)
-        {
-            Log.Warning("Pilot {PilotName} not found", pilotName);
-            throw new Exception("Pilot not found");
-        }
-
-        var deltaDates = await _db.TrackTimeDeltas
-            .Where(d => d.PilotId == pilot.Id)
-            .Select(d => d.Date)
+        var registeredTimes = await _db.TrackTimeDeltas
+            .Where(delta => delta.PilotId == pilot.Id)
+            .CountingForStreakDays(firstDay, today)
+            .Select(delta => delta.Date)
             .ToListAsync();
 
-        // Shift each date back by 2 minutes to absorb the midnight race condition:
-        // deltas created at ~00:00 UTC belong to the previous competition day.
-        var daysWithActivity = deltaDates
-            .Select(d => d.AddMinutes(-2).Date)
-            .ToHashSet();
+        var recentDays = Enumerable.Range(0, RecentDaysShown)
+            .Select(daysAgo => today.AddDays(-daysAgo))
+            .Select(day => new StreakDayDto(
+                DateOnly.FromDateTime(day),
+                registeredTimes.Any(time => TrackTimeDeltaQueries.CountsForStreakDay(time, day))))
+            .ToList();
 
-        var streak = 0;
-        var day = DateTime.UtcNow.Date.AddDays(-1);
-
-        while (daysWithActivity.Contains(day))
-        {
-            streak++;
-            day = day.AddDays(-1);
-        }
-
-        Log.Information("Recalculated day streak for {PilotName}: {Streak} (stored: {Stored})", pilotName, streak, pilot.DayStreak);
-
-        return $"Recalculated streak: {streak} (currently stored: {pilot.DayStreak})";
+        return new PilotStreakDto(
+            pilot.Name,
+            pilot.DayStreak,
+            pilot.MaxDayStreak,
+            pilot.LastRaceDate,
+            recentDays,
+            pilot.DayStreakFreezeCount,
+            (pilot.DayStreak / 30 + 1) * 30,
+            pilot.DayStreakFrozenUntil,
+            pilot.DayStreakFreezes
+                .OrderByDescending(freezie => freezie.SpentOn ?? freezie.CreatedOn)
+                .Take(RecentFreeziesShown)
+                .Select(freezie => new FreezieDto(freezie.CreatedOn, freezie.SpentOn))
+                .ToList());
     }
 
-    [McpServerTool]
-    [Description("Set the day streak value for a pilot. Use to correct streak after a data issue.")]
-    public async Task<string> SetDayStreak(
-        [Description("The name of the pilot")] string pilotName,
-        [Description("The day streak value to set")] int dayStreak)
+    private async Task<Pilot> FindPilotWithFreeziesAsync(string pilotName) =>
+        await _db.Pilots.Include(pilot => pilot.DayStreakFreezes).FindByNameAsync(pilotName)
+        ?? throw await PilotNotFoundAsync(pilotName);
+
+    private async Task<McpException> PilotNotFoundAsync(string pilotName)
     {
-        Log.Information("Setting day streak for pilot {PilotName} to {DayStreak}", pilotName, dayStreak);
+        var suggestions = string.IsNullOrWhiteSpace(pilotName)
+            ? []
+            : await _db.Pilots
+                .NameContainsIgnoringCase(pilotName.Trim())
+                .OrderByDescending(pilot => pilot.LastRaceDate)
+                .Select(pilot => pilot.Name)
+                .Take(MaxMatches)
+                .ToListAsync();
 
-        if (string.IsNullOrEmpty(pilotName))
-            throw new ArgumentException("'pilotName' cannot be null or empty.");
-
-        if (dayStreak < 0)
-            throw new ArgumentException("'dayStreak' cannot be negative.");
-
-        var pilot = await _db.Pilots
-            .ByName(pilotName)
-            .FirstOrDefaultAsync();
-
-        if (pilot is null)
-        {
-            Log.Warning("Pilot {PilotName} not found", pilotName);
-            throw new Exception("Pilot not found");
-        }
-
-        var previous = pilot.DayStreak;
-        pilot.DayStreak = dayStreak;
-
-        if (dayStreak > pilot.MaxDayStreak)
-            pilot.MaxDayStreak = dayStreak;
-
-        await _db.SaveChangesAsync();
-
-        Log.Information("Day streak for pilot {PilotName} updated from {Previous} to {DayStreak}", pilotName, previous, dayStreak);
-
-        return $"Day streak for {pilot.Name} updated from {previous} to {dayStreak}";
-    }
-
-    [McpServerTool]
-    [Description("Add a day streak freeze for a pilot. Optionally sends a notification.")]
-    public async Task<string> AddFreezie(
-        [Description("The name of the pilot")] string pilotName,
-        [Description("If true, sends a notification that a freezie was added")] bool notify = false)
-    {
-        Log.Information("Adding freezie for pilot {PilotName}, notify: {Notify}", pilotName, notify);
-
-        if (string.IsNullOrEmpty(pilotName))
-        {
-            throw new ArgumentException("'pilotName' cannot be null or empty.");
-        }
-
-        var pilot = await _db.Pilots
-            .ByName(pilotName)
-            .FirstOrDefaultAsync();
-
-        if (pilot is null)
-        {
-            Log.Warning("Pilot {PilotName} not found", pilotName);
-            throw new Exception("Pilot not found");
-        }
-
-        var today = DateTime.Today;
-        pilot.DayStreakFreezes.Add(new DayStreakFreeze(today));
-        await _db.SaveChangesAsync();
-
-        Log.Information("Freezie added for pilot {PilotName}", pilotName);
-
-        if (notify)
-        {
-            await _publisher.Publish(new FreezieAdded(pilotName));
-            Log.Information("Notification sent for pilot {PilotName}", pilotName);
-        }
-
-        return "Freezie successfully added";
+        return suggestions.Count == 0
+            ? new McpException($"No pilot is named '{pilotName}'")
+            : new McpException($"No pilot is named '{pilotName}'. Similar names: {string.Join(", ", suggestions)}");
     }
 }

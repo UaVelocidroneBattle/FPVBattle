@@ -10,8 +10,8 @@ Each project depends only on the projects above it.
 | --- | --- | --- |
 | `FpvBattle.Domain` | Entities as POCOs that carry their own business rules (day streak, freezies, leagues, teams) | none (Identity stores only) |
 | `FpvBattle.Application` | Business logic, feature slices, and **ports** (interfaces for everything external) | Domain |
-| `FpvBattle.Infrastructure` | **Adapters**: database, Telegram, Discord, Velocidrone, Patreon, Google auth, imaging | Domain, Application |
-| `FpvBattle.Mcp` | MCP server tools (`Tools/`), mapped at `/mcp` | Domain, Application |
+| `FpvBattle.Infrastructure` | **Adapters**: database, Telegram, Discord, Velocidrone, Patreon, Google auth, imaging, Anthropic | Domain, Application |
+| `FpvBattle.Mcp` | MCP server tools (`Tools/`), mapped at `/mcp`, and the support chat's toolbox over them (`SupportChat/`) | Domain, Application |
 | `FpvBattle.Hangfire.Metrics` | OpenTelemetry metrics for Hangfire jobs | none |
 | `FpvBattle.Web` | Composition root: controllers, admin Razor views, startup | everything |
 | `FpvBattle.Tests` | xUnit tests, see [testing.md](testing.md) | everything |
@@ -21,15 +21,15 @@ Each project depends only on the projects above it.
 ### Ports and adapters
 
 - Application declares an interface for anything external: `IVelocidroneClient`, `ITelegramMessenger`, `IDiscordBotFactory`, `IPatreonApiClient`, `IGoogleTokenValidator`, `IWinnerImageRenderer`. A port's signature uses no third-party SDK types.
-- Infrastructure implements the ports, with one folder per external system (`Auth/`, `Discord/`, `Imaging/`, `Patreon/`, `Telegram/`, `Velocidrone/`). Each folder has a registration extension: `AddTelegramBot`, `AddDiscordBot`, `AddVelocidroneClient`, `AddPatreonApi`, `AddTokenAuthentication`, `AddImaging`.
-- Telegram, Discord, Google, ImageSharp, RestSharp and ASP.NET Core MVC never appear in Application. `Hangfire.Core` and EF Core are the only infrastructure-flavoured packages allowed there.
+- Infrastructure implements the ports, with one folder per external system (`Anthropic/`, `Auth/`, `Discord/`, `Imaging/`, `Patreon/`, `Telegram/`, `Velocidrone/`). Each folder has a registration extension: `AddTelegramBot`, `AddDiscordBot`, `AddVelocidroneClient`, `AddPatreonApi`, `AddTokenAuthentication`, `AddImaging`, `AddAnthropicSupportChat`.
+- Telegram, Discord, Google, Anthropic, ImageSharp, RestSharp and ASP.NET Core MVC never appear in Application. `Hangfire.Core` and EF Core are the only infrastructure-flavoured packages allowed there.
 
 ## Application layout
 
 ```
 FpvBattle.Application/
 ├── Features/          # Vertical slices: Achievements, Auth, Cups, Leagues, Notifications,
-│   └── <Feature>/     #   Patreon, PilotBinding, QuadOfTheDay, Teams, Tracks
+│   └── <Feature>/     #   Patreon, PilotBinding, QuadOfTheDay, SupportChat, Teams, Tracks
 │       ├── Services/              # business logic
 │       ├── Models/                # feature DTOs
 │       ├── Jobs/                  # Hangfire jobs and the feature's IJobRegistrar

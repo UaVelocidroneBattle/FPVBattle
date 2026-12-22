@@ -49,6 +49,12 @@ export const PAGE_META: Record<string, PageMeta> = {
         noIndex: true,
     },
 
+    '/support-chat': {
+        title: `Support Chat${BRAND_SUFFIX}`,
+        description: 'Ask how FPV Battle works or about your own results.',
+        noIndex: true,
+    },
+
     '/teams': {
         title: `Teams${BRAND_SUFFIX}`,
         description: 'Create a FPV Battle team, invite pilots and see who is in each team.',

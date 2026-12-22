@@ -1,3 +1,4 @@
+using FpvBattle.Infrastructure.Anthropic;
 using FpvBattle.Infrastructure.Imaging;
 using FpvBattle.Infrastructure.Patreon;
 using FpvBattle.Infrastructure.Persistence;
@@ -15,6 +16,7 @@ using FpvBattle.Application.Features.PilotComparison;
 using FpvBattle.Application.Features.QuadOfTheDay;
 using FpvBattle.Application.Services.Pilots;
 using FpvBattle.Application.Services.Statistics;
+using FpvBattle.Mcp.SupportChat;
 using FpvBattle.Web.Controllers.Api.Heatmap;
 using FpvBattle.Application.Persistence;
 
@@ -55,6 +57,8 @@ public static class ServiceRegistration
         services.AddLeagues(configuration);
         services.AddQuadOfTheDay();
         services.AddPilotComparison();
+        services.AddAnthropicSupportChat(configuration);
+        services.AddSupportChatTools();
 
         return services;
     }

@@ -7,6 +7,7 @@ import { useCups } from "@/hooks/useCups";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAuthStore } from "@/store/authStore";
 import { useProfileStore } from "@/store/profileStore";
+import { useSupportChatSync } from "@/hooks/useSupportChatSync";
 import { useTeamsOverviewSync } from "@/hooks/useTeamsOverviewSync";
 import MobileMenu from "./MobileMenu";
 import { SocialLinks, TeamsNavLink } from "./NavLinks";
@@ -25,6 +26,7 @@ function LayoutMain() {
     usePageMeta();
     useNotificationsPolling();
     useTeamsOverviewSync();
+    useSupportChatSync();
 
     useEffect(() => {
         const { restore } = useAuthStore.getState();

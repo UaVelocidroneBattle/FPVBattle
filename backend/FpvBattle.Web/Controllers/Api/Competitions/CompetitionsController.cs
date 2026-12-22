@@ -60,7 +60,7 @@ public class CompetitionsController : ControllerBase
         if (!_cupService.CupExists(cupId))
             return NotFound();
 
-        // Conductors replace a running track; only admins (MCP, Telegram) may start a missing competition
+        // Conductors replace a running track; only admins (Telegram) may start a missing competition
         var isRunning = await _db.Competitions.Active().ForCup(cupId).AnyAsync();
         if (!isRunning)
             return Conflict("There is no running competition to restart");

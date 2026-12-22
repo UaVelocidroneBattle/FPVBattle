@@ -1,0 +1,78 @@
+@using System.Globalization
+@using FpvBattle.Web.Controllers.Admin.SupportChat
+@model SupportChatConversationsViewModel
+
+@{
+    ViewData["Title"] = "Support Chat";
+    ViewData["ContentClass"] = "content-wide";
+}
+
+@functions {
+    static string Usd(decimal amount, string format) => "$" + amount.ToString(format, CultureInfo.InvariantCulture);
+}
+
+<section class="panel">
+    <header class="panel-head">
+        <h2 class="panel-title">Conversations</h2>
+        <span class="panel-count">@Usd(Model.SpentThisMonthUsd, "0.00") of @Usd(Model.MonthlyBudgetUsd, "0.00") spent this month</span>
+    </header>
+
+    <div class="table-toolbar">
+        <form asp-action="Index" method="get" class="d-flex gap-2">
+            <input type="search" name="search" value="@Model.Search" class="form-control form-control-sm"
+                   placeholder="Search by email, pilot or text…" />
+            <button type="submit" class="btn btn-sm btn-primary">Search</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <a asp-action="Index" class="btn btn-sm btn-secondary">Clear</a>
+            }
+        </form>
+        @if (Model.IsTruncated)
+        {
+            <span class="text-muted">Showing the latest @Model.Conversations.Count of @Model.TotalCount</span>
+        }
+    </div>
+
+    @if (Model.Conversations.Count == 0)
+    {
+        <div class="panel-body text-muted">
+            @(string.IsNullOrWhiteSpace(Model.Search) ? "Nobody has asked anything yet." : "No conversations match your search.")
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Started</th>
+                        <th>User</th>
+                        <th>Pilot</th>
+                        <th>First question</th>
+                        <th>Questions</th>
+                        <th>Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var conversation in Model.Conversations)
+                    {
+                        <tr>
+                            <td class="mono text-nowrap">@conversation.StartedOn.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="mono">@conversation.UserEmail</td>
+                            <td class="mono">@(conversation.PilotName ?? "—")</td>
+                            <td><a asp-action="Details" asp-route-id="@conversation.Id">@conversation.FirstQuestion</a></td>
+                            <td class="text-nowrap">
+                                @conversation.Questions
+                                @if (conversation.Unanswered > 0)
+                                {
+                                    <span class="badge bg-warning">@conversation.Unanswered unanswered</span>
+                                }
+                            </td>
+                            <td class="mono">@Usd(conversation.CostUsd, "0.0000")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

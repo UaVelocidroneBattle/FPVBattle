@@ -1,4 +1,5 @@
 using FpvBattle.Application.Features.PilotBinding.Services;
+using FpvBattle.Application.Features.SupportChat;
 using FpvBattle.Application.Features.Teams.Services;
 using FpvBattle.Application.Persistence;
 using FpvBattle.Application.Persistence.Queries;
@@ -20,17 +21,20 @@ public class ProfileController : ControllerBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly PilotBindingService _bindingService;
     private readonly TeamService _teamService;
+    private readonly SupportChatService _supportChat;
     private readonly IApplicationDbContext _db;
 
     public ProfileController(
         UserManager<ApplicationUser> userManager,
         PilotBindingService bindingService,
         TeamService teamService,
+        SupportChatService supportChat,
         IApplicationDbContext db)
     {
         _userManager = userManager;
         _bindingService = bindingService;
         _teamService = teamService;
+        _supportChat = supportChat;
         _db = db;
     }
 
@@ -120,7 +124,7 @@ public class ProfileController : ControllerBase
 
     /// <summary>
     /// Permanently deletes the account: profile data, sign-in methods, sessions,
-    /// team memberships and pending claims. The linked pilot and their race history are kept.
+    /// team memberships, pending claims and support chat conversations. The linked pilot and their race history are kept.
     /// </summary>
     [HttpDelete("account")]
     public async Task<IActionResult> DeleteAccount()
@@ -131,6 +135,7 @@ public class ProfileController : ControllerBase
             return Unauthorized();
 
         await _teamService.RemoveUserFromTeamAsync(user);
+        await _supportChat.EraseConversationsAsync(user.Id);
 
         var deletion = await _userManager.DeleteAsync(user);
 

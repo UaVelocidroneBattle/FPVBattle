@@ -21,4 +21,8 @@
       <ProjectReference Include="..\FpvBattle.Domain\FpvBattle.Domain.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <EmbeddedResource Include="Features\SupportChat\Prompt\*.md" LogicalName="SupportChat.Prompt.%(Filename)%(Extension)" />
+    </ItemGroup>
+
 </Project>

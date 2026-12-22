@@ -56,8 +56,7 @@ public class CupJobRegistrar : IJobRegistrar
         var startHour = startTime.Hours;
         var startMinute = startTime.Minutes;
 
-        // Stop time is 2 minutes before start time
-        var stopTime = startTime.Add(TimeSpan.FromMinutes(-2));
+        var stopTime = startTime - ScheduleOptions.StopBeforeStart;
         if (stopTime < TimeSpan.Zero)
             stopTime = stopTime.Add(TimeSpan.FromHours(24));
 
