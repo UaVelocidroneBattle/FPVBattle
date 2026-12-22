@@ -40,7 +40,7 @@ public class SupportChatSettingsController : AdminControllerBase
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(SupportChatSettingsViewModel form, CancellationToken ct)
     {
-        if (!SupportChatModels.All.Contains(form.Model))
+        if (SupportChatModels.Find(form.Model) is null)
             ModelState.AddModelError(nameof(form.Model), "Pick one of the listed models");
 
         if (!ModelState.IsValid)

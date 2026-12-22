@@ -22,7 +22,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <EmbeddedResource Include="Features\SupportChat\KnowledgeBase\knowledge-base.md" LogicalName="SupportChat.KnowledgeBase.md" />
+      <EmbeddedResource Include="Features\SupportChat\Prompt\*.md" LogicalName="SupportChat.Prompt.%(Filename)%(Extension)" />
     </ItemGroup>
 
 </Project>

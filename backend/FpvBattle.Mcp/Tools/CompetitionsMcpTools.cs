@@ -65,7 +65,7 @@ public class CompetitionsMcpTools
     }
 
     [McpServerTool]
-    [Description("Get a day's leaderboard by the UTC date the competition started. Ranks and points are within the pilot's league. Times are lap times, points are final once the competition is closed.")]
+    [Description("Get a day's leaderboard by the UTC date the competition started. Ranks and points are within the pilot's league. Times are lap times, points are final once the competition is closed. GapToDaysTop3Percent compares a time with the average of the day's three fastest pilots across all leagues, not with the league's leader.")]
     public async Task<LeaderboardDto<DayLeaderboardRowDto>> GetLeaderboardForCompetition(
         [Description(CupIdDescription)] string cupId,
         [Description("UTC date the competition started")] DateTime startDate,
@@ -163,7 +163,7 @@ public class CompetitionsMcpTools
             ? null
             : rows.FirstOrDefault(row => string.Equals(pilotOf(row), pilotName.Trim(), StringComparison.Ordinal));
 
-        return new LeaderboardDto<TRow>(rows.Count, rows.Take(Math.Clamp(top, 1, MaxTop)).ToList(), requestedPilot);
+        return new LeaderboardDto<TRow>(rows.Count, requestedPilot, rows.Take(Math.Clamp(top, 1, MaxTop)).ToList());
     }
 
     private void EnsureCupExists(string cupId)

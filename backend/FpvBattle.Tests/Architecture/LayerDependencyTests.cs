@@ -41,6 +41,7 @@ public class LayerDependencyTests
     [InlineData("SixLabors")]
     [InlineData("Google.Apis")]
     [InlineData("RestSharp")]
+    [InlineData("Anthropic")]
     [InlineData("Microsoft.AspNetCore.Mvc")]
     public void Application_does_not_reference_external_sdk(string sdkPrefix)
     {

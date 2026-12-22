@@ -1,6 +1,6 @@
 namespace FpvBattle.Mcp.Dto;
 
-public record LeaderboardDto<TRow>(int TotalPilots, IReadOnlyList<TRow> Top, TRow? RequestedPilot) where TRow : class;
+public record LeaderboardDto<TRow>(int TotalPilots, TRow? RequestedPilot, IReadOnlyList<TRow> Top) where TRow : class;
 
 public record DayLeaderboardRowDto(
     int Rank,
@@ -9,7 +9,7 @@ public record DayLeaderboardRowDto(
     string Time,
     int Points,
     string? Quad,
-    double? GapToLeaderPercent,
+    double? GapToDaysTop3Percent,
     int VelocidroneRank);
 
 public record SeasonLeaderboardRowDto(int Rank, string Pilot, string? League, int Points, string Country);

@@ -18,7 +18,7 @@ How FPV Battle works, one feature per file. For what the project is, see the [RE
 | [bots.md](bots.md) | What the Telegram and Discord bots post, and the Telegram commands |
 | [patreon.md](patreon.md) | Patreon sync, patron announcements and freezie rewards |
 | [track-scheduling.md](track-scheduling.md) | Admins and patrons scheduling tracks into a cup's queue, and the patron monthly limits per tier |
-| [support-chat.md](support-chat.md) | The AI support chat: settings on the admin page and the plain-words knowledge base |
+| [support-chat.md](support-chat.md) | The AI support chat: the ask endpoint, limits, prompt, tools, conversation storage, settings and the knowledge base |
 | [mcp-tools.md](mcp-tools.md) | The read-only MCP tools at `/mcp`: what each returns and the rules they share |
 | [observability.md](observability.md) | OpenTelemetry traces, metrics and logs, OTLP export to Grafana Cloud, and the starter dashboard |
 

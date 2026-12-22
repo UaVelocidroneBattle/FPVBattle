@@ -10,8 +10,8 @@ public class SupportChatSettings
     public int MessagesPerUserPerDay { get; set; } = 30;
     public int MaxMessageLength { get; set; } = 500;
     public int MaxTurnsPerConversation { get; set; } = 10;
-    public int MaxToolCallsPerAnswer { get; set; } = 3;
-    public int MaxOutputTokens { get; set; } = 600;
+    public int MaxToolCallsPerAnswer { get; set; } = 6;
+    public int MaxOutputTokens { get; set; } = 1500;
     public decimal MonthlyBudgetUsd { get; set; } = 10;
     public DateTime UpdatedOn { get; set; }
     public string? UpdatedByUserId { get; set; }

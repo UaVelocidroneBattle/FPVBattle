@@ -1,6 +1,6 @@
 # MCP Tools
 
-The MCP server at `/mcp` (`FpvBattle.Mcp`, protected by the `X-MCP-API-Key` header) gives Claude read-only access to competition and pilot data. The same tools are meant to back the AI support chat, so none of them writes. Corrections go through the admin pages.
+The MCP server at `/mcp` (`FpvBattle.Mcp`, protected by the `X-MCP-API-Key` header) gives Claude read-only access to competition and pilot data. The [AI support chat](support-chat.md) calls the same tool classes in-process, so none of them writes. Corrections go through the admin pages. A new `[McpServerTool]` method becomes a chat tool too, so keep it read-only and its result small.
 
 ## Tools
 

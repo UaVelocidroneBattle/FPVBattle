@@ -162,7 +162,8 @@ Anyone can browse the site without an account. To compete, a new pilot needs an 
 - **Linking your pilot (fly-to-verify)**: on your profile, claim your Velocidrone pilot name (case sensitive). Then fly any daily track within **48 hours** and set a new or improved time. On the next results check your pilot is linked to your account and the time counts. From then on all your times count. If you don't fly in time, the claim expires and you can claim again.
 - A claim is refused when you already have a pilot, the pilot is linked to someone else, or another user has a pending claim on that name. If someone else claimed or linked your pilot, an admin can fix it: ask in the community chats.
 - Renaming your pilot in Velocidrone is fine: FPV Battle follows the Velocidrone account, keeps your history and announces the rename.
-- **Deleting your account** (from the profile page) removes your email, profile, sessions and pending claim, and takes you out of your team. Your pilot and race history stay on the leaderboards, because they are community competition data.
+- **Deleting your account** (from the profile page) removes your email, profile, sessions, pending claim and support chat conversations, and takes you out of your team. Your pilot and race history stay on the leaderboards, because they are community competition data.
+- **Support chat**: your questions and the answers are stored, and the admins can read them to improve the chat.
 
 ## Teams
 

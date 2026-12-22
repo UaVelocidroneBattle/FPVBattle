@@ -23,6 +23,9 @@ public abstract class McpToolsTestBase : IDisposable
     private int _nextPilotId = 1;
 
     protected readonly ApplicationDbContext Db;
+    protected readonly CupService Cups;
+    protected readonly PilotProfileService Profiles;
+    protected readonly LeaderboardCalculator Leaderboards;
     protected readonly PilotsMcpTools Pilots;
     protected readonly CompetitionsMcpTools Competitions;
 
@@ -35,7 +38,7 @@ public abstract class McpToolsTestBase : IDisposable
             .Options);
         Db.Database.EnsureCreated();
 
-        var cups = new CupService(Options.Create(new CupsConfiguration
+        Cups = new CupService(Options.Create(new CupsConfiguration
         {
             Definitions = new()
             {
@@ -48,17 +51,17 @@ public abstract class McpToolsTestBase : IDisposable
             }
         }));
 
-        var profiles = new PilotProfileService(
+        Profiles = new PilotProfileService(
             Db,
             Options.Create(new TeamSettings()),
             new ServiceCollection().BuildServiceProvider(),
             new RatingService(Db),
-            cups);
+            Cups);
 
-        var leaderboards = new LeaderboardCalculator(Db, cups, new PointsCalculator(), Options.Create(new PaceRatingSettings()));
+        Leaderboards = new LeaderboardCalculator(Db, Cups, new PointsCalculator(), Options.Create(new PaceRatingSettings()));
 
-        Pilots = new PilotsMcpTools(Db, profiles);
-        Competitions = new CompetitionsMcpTools(Db, cups, leaderboards);
+        Pilots = new PilotsMcpTools(Db, Profiles);
+        Competitions = new CompetitionsMcpTools(Db, Cups, Leaderboards);
     }
 
     public void Dispose()

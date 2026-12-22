@@ -17,7 +17,7 @@ All backend tests are in `backend/FpvBattle.Tests` and run with `dotnet test bac
 `FpvBattle.Tests/Architecture` guards the structure of the solution:
 
 - `ModelSnapshotTests` fails when the EF model differs from the latest migration. Production data depends on it, so never change the model without a migration.
-- `LayerDependencyTests` pins which project may reference which. It keeps EF Core out of Domain, `IQueryable` extensions out of Domain, and external SDKs (Telegram, Discord, SixLabors, Google, RestSharp, MVC) out of Application. Tighten the rules as layers separate; never loosen them to make a change pass.
+- `LayerDependencyTests` pins which project may reference which. It keeps EF Core out of Domain, `IQueryable` extensions out of Domain, and external SDKs (Telegram, Discord, SixLabors, Google, RestSharp, Anthropic, MVC) out of Application. Tighten the rules as layers separate; never loosen them to make a change pass.
 
 ## Frontend
 

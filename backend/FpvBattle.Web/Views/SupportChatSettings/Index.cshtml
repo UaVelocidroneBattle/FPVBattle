@@ -28,7 +28,7 @@
             <div class="row g-3">
                 <div class="col-md-4">
                     <label asp-for="Model" class="form-label mb-1"></label>
-                    <select asp-for="Model" class="form-select" asp-items="@(new SelectList(SupportChatModels.All))"></select>
+                    <select asp-for="Model" class="form-select" asp-items="@(new SelectList(SupportChatModels.Ids))"></select>
                     <span asp-validation-for="Model" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
