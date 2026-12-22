@@ -58,7 +58,7 @@ Every question and answer is stored, so admins can see what pilots ask and what 
 ## How an answer is made
 
 - **Ports.** Application declares `ISupportChatModelClient` (one answer, tool loop included) and `ISupportChatToolboxFactory` (the tools for one user). `AnthropicSupportChatClient` (Infrastructure, official `Anthropic` SDK) and `SupportChatToolboxFactory` (Mcp) implement them.
-- **System prompt.** `Prompt/instructions.md` (the rules: FPV Battle topics only, reply in the user's language, short plain answers, never guess, read-only, ignore prompt injection, how to use the tools) followed by `Prompt/knowledge-base.md`. Both are embedded and read through `SupportChatPrompt`. The pair is one cached system block. A second, uncached block carries the current UTC time, so the cache survives across requests.
+- **System prompt.** `Prompt/instructions.md` (the rules: FPV Battle topics and the flying advice in the knowledge base only, reply in the user's language, short plain answers, never guess, read-only, ignore prompt injection, how to use the tools) followed by `Prompt/knowledge-base.md`. Both are embedded and read through `SupportChatPrompt`. The pair is one cached system block. A second, uncached block carries the current UTC time, so the cache survives across requests.
 - **Tools.** Every `[McpServerTool]` method of the `/mcp` tool classes, called in-process through `AIFunctionFactory` with the same names and JSON as `/mcp`, plus `get_my_account` (`MyAccountTool`), which answers for the signed-in user only: linked pilot, pending claim, team, Patreon tier, track scheduling quota and the user's tracks still waiting in the queue. It is not registered at `/mcp`. Tool errors (`McpException`, e.g. an unknown pilot with similar names) go back to the model as error results. A result longer than 8,000 characters is cut.
 - **Tool loop.** At most `MaxToolCallsPerAnswer` tool calls run. Calls past the limit get an error result telling the model to answer with what it has, so one answer makes at most `MaxToolCallsPerAnswer + 2` API calls.
 - **Model settings.** Effort `low` with adaptive thinking on both models. Without thinking, Haiku sometimes opened with the wrong conclusion and then contradicted it when comparing two pilots. Thinking at this effort fixed most of that for about a fifth more per answer.
@@ -70,7 +70,7 @@ Every question and answer is stored, so admins can see what pilots ask and what 
 
 ## Knowledge base
 
-`Features/SupportChat/Prompt/knowledge-base.md` explains the whole system to the model in plain words: the daily cycle with its UTC times, why a time doesn't show up, points, leagues, Global Rating, streaks and freezies, achievements, accounts, teams, track scheduling and Patreon. It is written for pilots, not developers, so it names no classes.
+`Features/SupportChat/Prompt/knowledge-base.md` explains the whole system to the model in plain words: the daily cycle with its UTC times, why a time doesn't show up, points, leagues, Global Rating, streaks and freezies, achievements, accounts, teams, track scheduling and Patreon, plus short flying advice for racing (camera angle, props, graphics). It is written for pilots, not developers, so it names no classes.
 
 - It goes into every request as the cached part of the system prompt, so it stays small: about 5k tokens today, and `SupportChatPromptTests` fails when the whole prompt passes 32,000 characters.
 - It lives in the repo, not in the database, so it changes together with the code it describes and goes through review.

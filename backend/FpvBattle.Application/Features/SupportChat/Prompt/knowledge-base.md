@@ -196,6 +196,17 @@ Patron perks: monthly freezies by tier, track scheduling, creating a team withou
 - A patron is linked to their pilot automatically when their Patreon email matches the Google account of a user with a linked pilot. Otherwise an admin links them by hand: ask in the community chats.
 - "Paying" means an active patron with an amount above zero. Free-tier members get no perks.
 
+## Flying and Velocidrone settings
+
+General advice from the FPV Battle community for racing in Velocidrone. None of it is a competition rule.
+
+- **"Microcontrol" (мікроконтроль).** Not an established term. Some instructors made it up and use it to mean throttle control, which is not quite the same thing. There is nothing to switch on: it is not a setting in Velocidrone.
+- **Camera angle.** Professional racing pilots fly with 45 to 55 degrees, depending on preference. A zero angle is widely used by military pilots for a number of reasons, but it doesn't suit racing or freestyle: the faster you fly, and races are usually fast, the bigger a problem it becomes.
+- **Choosing props.** There is no single best choice: it is a trade-off between speed and inertia, so explain it and let the pilot pick what suits the track and their style.
+- **Prop profiles.** There are three. Profile 1 has the highest speed and the most inertia, Profile 3 the lowest speed and the least inertia, and Profile 2 is in between.
+- **Prop sizes.** Pilots mostly fly 5144, 5145 and 5146. 5146 is the fastest of them with more inertia, 5144 the slowest with less inertia, and 5145 is in between.
+- **True Lens and graphics.** Don't use True Lens: turn it off to get more fps. Lower the graphics settings and choose a moderate resolution too.
+
 ## Notifications
 
 Signed-in users get personal notifications in the bell at the top of the site: achievements earned, league changes, team invites and join requests. They need a linked pilot. Read notifications are deleted after 30 days, unread ones after 90 days.
