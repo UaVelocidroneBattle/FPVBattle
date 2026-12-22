@@ -11,7 +11,7 @@ process.stdin.on('end', () => {
         hookSpecificOutput: {
             hookEventName: 'PreToolUse',
             permissionDecision: 'ask',
-            permissionDecisionReason: 'Commit only when the user has asked for it. Confirm this git commit.'
+            permissionDecisionReason: 'Commit only when the user has asked for it and the code-reviewer agent has reviewed the staged changes. Confirm this git commit.'
         }
     }));
 });
