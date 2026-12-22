@@ -9,6 +9,9 @@ public class SupportChatSettingsProvider
 {
     private const string CacheKey = "support-chat-settings";
 
+    // A read that overlaps a save can cache the old row after the save cleared it. The expiry keeps that short.
+    private static readonly TimeSpan CacheLifetime = TimeSpan.FromMinutes(1);
+
     private readonly IApplicationDbContext _db;
     private readonly IMemoryCache _cache;
 
@@ -24,7 +27,7 @@ public class SupportChatSettingsProvider
             return cached!;
 
         var settings = await _db.SupportChatSettings.AsNoTracking().SingleAsync(ct);
-        _cache.Set(CacheKey, settings);
+        _cache.Set(CacheKey, settings, CacheLifetime);
         return settings;
     }
 

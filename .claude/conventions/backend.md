@@ -29,7 +29,7 @@ Each project depends only on the projects above it.
 ```
 FpvBattle.Application/
 ├── Features/          # Vertical slices: Achievements, Auth, Cups, Leagues, Notifications,
-│   └── <Feature>/     #   Patreon, PilotBinding, QuadOfTheDay, Teams, Tracks
+│   └── <Feature>/     #   Patreon, PilotBinding, QuadOfTheDay, SupportChat, Teams, Tracks
 │       ├── Services/              # business logic
 │       ├── Models/                # feature DTOs
 │       ├── Jobs/                  # Hangfire jobs and the feature's IJobRegistrar

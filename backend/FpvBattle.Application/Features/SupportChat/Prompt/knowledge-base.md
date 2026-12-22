@@ -46,6 +46,7 @@ Go through these in order:
 6. **Right cup?** Whoop Class only counts whoop quads.
 7. **Does FPV Battle know the pilot?** Times count only for pilots FPV Battle already knows: pilots linked to an account, pilots with a pending claim, and pilots who raced here before accounts existed. A new pilot who never claimed their name is ignored. Sign in, claim the pilot on the profile page, and fly again (see Accounts).
 8. **Does the pilot name match exactly?** Names are case sensitive: "Jack" and "jack" are different pilots.
+9. **Which country is set in the pilot's Velocidrone profile?** Results of pilots from Russia and North Korea are not accepted, even with a linked pilot. If the pilot's country is one of these, none of the steps above will help.
 
 ### How the track is picked
 
@@ -97,7 +98,7 @@ Some days in Open Class name one quad model. Pilots who fly that quad compete fo
 How the quad is chosen when the competition opens:
 1. A scheduled track can come with a quad picked by whoever scheduled it.
 2. If the track's name contains a quad name from the cup's pool (for example a track built for "TBS Spec"), that quad is used.
-3. Otherwise there is a 20% chance of a random quad from the pool (Tiny Trainer, Switchback Zero, TBS Spec, MultiGP PRO Spec). Never two Quad of the Day days in a row.
+3. Otherwise there is a 20% chance of a random quad from the pool (Tiny Trainer, Switchback Zero, TBS Spec, MultiGP PRO Spec). The random pick never makes two Quad of the Day days in a row, but a scheduled quad or a quad in the track's name still can.
 
 Your result is your best time on the named quad. If you never flew it, your best time on another quad shows, but it scores 1 point. Only times on the named quad count toward the Global Rating that day.
 

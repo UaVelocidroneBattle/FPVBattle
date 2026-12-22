@@ -76,9 +76,12 @@ public class CompetitionsMcpTools
         Log.Information("Getting leaderboard for cup {CupId} on {Date}", cupId, startDate);
 
         var competition = await _db.Competitions
+            .WithLeaderboardData()
+            .AsSplitQuery()
             .NotCancelled()
             .ForCup(cupId)
             .OnDate(startDate)
+            .NewestFirst()
             .FirstOrDefaultAsync() ?? throw NoCompetition(cupId, startDate);
 
         var rows = _leaderboardCalculator.GetLeagueLeaderboard(competition)

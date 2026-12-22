@@ -4,7 +4,7 @@ A chat on the website where signed-in users ask how FPV Battle works and about t
 
 ## Settings
 
-The settings are one row in `SupportChatSettings` (`Id = 1`), edited on the admin **Support Chat → Settings** page and read through `SupportChatSettingsProvider`, which caches the row and drops the cache on save, so a change applies to the next message.
+The settings are one row in `SupportChatSettings` (`Id = 1`), edited on the admin **Support Chat → Settings** page and read through `SupportChatSettingsProvider`, which caches the row for a minute and drops the cache on save, so a change applies to the next message.
 
 | Setting | Default | Meaning |
 |---|---|---|
