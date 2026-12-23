@@ -17,6 +17,7 @@ namespace FpvBattle.Tests.McpTools;
 public abstract class McpToolsTestBase : IDisposable
 {
     protected const string OpenClass = "open-class";
+    protected const string WhoopClass = "whoop-class";
 
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
     private int _nextVelocidroneId = 1;
@@ -45,6 +46,13 @@ public abstract class McpToolsTestBase : IDisposable
                 [OpenClass] = new CupOptions
                 {
                     Name = "Open class",
+                    IsEnabled = true,
+                    Schedule = new ScheduleOptions { StartTime = "00:03" },
+                    Leagues = new LeagueOptions { Enabled = true }
+                },
+                [WhoopClass] = new CupOptions
+                {
+                    Name = "Whoop class",
                     IsEnabled = true,
                     Schedule = new ScheduleOptions { StartTime = "00:03" }
                 }
@@ -80,14 +88,17 @@ public abstract class McpToolsTestBase : IDisposable
         return pilot;
     }
 
-    protected Competition AddCompetition(DateTime startedOn, CompetitionState state, params (Pilot Pilot, int TrackTime)[] times)
+    protected Competition AddCompetition(DateTime startedOn, CompetitionState state, params (Pilot Pilot, int TrackTime)[] times) =>
+        AddCompetition(OpenClass, startedOn, state, times);
+
+    protected Competition AddCompetition(string cupId, DateTime startedOn, CompetitionState state, params (Pilot Pilot, int TrackTime)[] times)
     {
         var velocidroneId = _nextVelocidroneId++;
         var ranked = times.OrderBy(time => time.TrackTime).ToList();
 
         var competition = new Competition
         {
-            CupId = OpenClass,
+            CupId = cupId,
             State = state,
             StartedOn = startedOn,
             Track = new Track

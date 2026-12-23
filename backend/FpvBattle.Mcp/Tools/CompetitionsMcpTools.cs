@@ -65,7 +65,7 @@ public class CompetitionsMcpTools
     }
 
     [McpServerTool]
-    [Description("Get a day's leaderboard by the UTC date the competition started. Ranks and points are within the pilot's league. Times are lap times, points are final once the competition is closed. GapToDaysTop3Percent compares a time with the average of the day's three fastest pilots across all leagues, not with the league's leader. On a Quad of the Day only pilots who flew that quad set that average. It is null when fewer than three did.")]
+    [Description("Get a day's leaderboard by the UTC date the competition started. Ranks and points are within the pilot's league. League is null in a cup without leagues, where everyone is on one leaderboard. Times are the total of the three-lap race, points are final once the competition is closed. GapToDaysTop3Percent compares a time with the average of the day's three fastest pilots across all leagues, not with the league's leader. On a Quad of the Day only pilots who flew that quad set that average. It is null when fewer than three did.")]
     public async Task<LeaderboardDto<DayLeaderboardRowDto>> GetLeaderboardForCompetition(
         [Description(CupIdDescription)] string cupId,
         [Description("UTC date the competition started")] DateTime startDate,
@@ -84,11 +84,13 @@ public class CompetitionsMcpTools
             .NewestFirst()
             .FirstOrDefaultAsync() ?? throw NoCompetition(cupId, startDate);
 
+        var hasLeagues = HasLeagues(cupId);
+
         var rows = _leaderboardCalculator.GetLeagueLeaderboard(competition)
             .SelectMany(league => league.Results.Select(result => new DayLeaderboardRowDto(
                 result.LocalRank,
                 result.Pilot.Name,
-                league.League,
+                hasLeagues ? league.League : null,
                 TrackTimeConverter.ToLapTime(result.TrackTime),
                 result.Points,
                 result.ModelName,
@@ -100,7 +102,7 @@ public class CompetitionsMcpTools
     }
 
     [McpServerTool]
-    [Description("Get a cup's season standings. A season is one calendar month (UTC). Rank is within the pilot's league at the start of the season.")]
+    [Description("Get a cup's season standings. A season is one calendar month (UTC). Rank is within the pilot's league at the start of the season. League is null in a cup without leagues, where everyone is on one leaderboard.")]
     public async Task<LeaderboardDto<SeasonLeaderboardRowDto>> GetSeasonLeaderboard(
         [Description(CupIdDescription)] string cupId,
         [Description("Season month as yyyy-MM, e.g. '2026-12'")] string month,
@@ -117,11 +119,13 @@ public class CompetitionsMcpTools
         var seasonEnd = seasonStart.AddMonths(1).AddTicks(-1);
         var leagues = await _leaderboardCalculator.GetSeasonLeaderboardAsync(cupId, seasonStart, seasonEnd);
 
+        var hasLeagues = HasLeagues(cupId);
+
         var rows = leagues
             .SelectMany(league => league.Results.Select(result => new SeasonLeaderboardRowDto(
                 result.Rank,
                 result.PlayerName,
-                league.League,
+                hasLeagues ? league.League : null,
                 result.Points,
                 result.Country)))
             .ToList();
@@ -168,6 +172,9 @@ public class CompetitionsMcpTools
 
         return new LeaderboardDto<TRow>(rows.Count, requestedPilot, rows.Take(Math.Clamp(top, 1, MaxTop)).ToList());
     }
+
+    // The calculator groups everyone under "Others" in a cup without leagues, which reads like a league's name.
+    private bool HasLeagues(string cupId) => _cupService.GetCupOptions(cupId).Leagues.Enabled;
 
     private void EnsureCupExists(string cupId)
     {

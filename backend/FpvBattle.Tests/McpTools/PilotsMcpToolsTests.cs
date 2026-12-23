@@ -81,6 +81,6 @@ public class PilotsMcpToolsTests : McpToolsTestBase
 
         profile.Name.Should().Be("Jack");
         profile.Achievements.Should().BeEmpty();
-        profile.Classes.Should().ContainSingle().Which.CupId.Should().Be(OpenClass);
+        profile.Classes.Select(cup => cup.CupId).Should().BeEquivalentTo(OpenClass, WhoopClass);
     }
 }

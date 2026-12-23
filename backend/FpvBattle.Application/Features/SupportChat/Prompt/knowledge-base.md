@@ -170,10 +170,11 @@ Anyone can browse the site without an account. To compete, a new pilot needs an 
 
 - Signed-in users with a linked pilot can create or join a team. One team at a time.
 - **Creating a team** needs at least 100 race days, or being a paying Patreon supporter. Name up to 32 characters, unique. A tag of 2–5 letters or digits, shown in brackets before members' names on leaderboards.
+- **Size**: there is no maximum number of members.
 - **Joining**: the owner or an admin invites you by pilot name, or you press "Ask to join" on a public team's page (up to 3 requests waiting at once). Invites never expire. Joining a team cancels your other invites and requests.
 - **Roles**: Owner (runs the team, appoints admins, deletes the team, can't leave), Admin (edits name, tag and description, invites, answers join requests, removes members), Member (can leave any time).
 - **Visibility**: a team becomes public when it has 3 members. Until then only its members and invited pilots see it, and its tag isn't shown on leaderboards.
-- **Team competition**: the Pilots / Teams switch on the competition page shows team leaderboards. A team's time is the average time of all its members who flew the daily track, slow ones included. A team needs at least 3 members with a time to be ranked that day. Only public teams take part. On a Quad of the Day only times on that quad count. Teams get points by place like pilots, which add up to a monthly team season. The ranking is fixed when the competition closes: a pilot counts for the team they are in at that moment.
+- **Team competition**: the Pilots / Teams switch on the competition page shows team leaderboards. A team's time is the average time of all its members who flew the daily track, slow ones included. A team needs at least 3 members with a time to be ranked that day. Only public teams take part. On a Quad of the Day only times on that quad count. Open Class and Whoop Class have separate team leaderboards and seasons. All teams are ranked in one list without leagues, and members without a league count too. Teams with equal average times are ordered by the number of pilots who flew, more first. Teams get points by place from the same table as pilots, which add up to a monthly team season. The ranking is fixed when the competition closes: a pilot counts for the team they are in at that moment. When a pilot changes team, points already earned stay with the old team.
 - Team members get an All / My team switch above today's leaderboard.
 
 ## Track scheduling (patrons)
@@ -228,7 +229,7 @@ Telegram commands: `/help` lists commands, `/ct` (current track), `/p {name}` (a
 - **Statistics**: Global Rating, Day Streaks, pilots, countries, tracks history, and **Compare pilots** (desktop only), which compares two pilots' times on the races both finished.
 - **Teams**: browse teams, create or join one.
 - **Guide** (English and Ukrainian): Getting Started, How It Works, Global Rating, Leagues, Day Streak, Freezies, Quad of the Day, Achievements, Teams, Track Scheduling, Support Us.
-- **Support chat**: this chat. Signed-in users open it from the menu under their profile icon or from the bottom of any Guide page. Reloading the page starts a new conversation.
+- **Support chat**: this chat. Signed-in users open it from the menu under their profile icon or from the bottom of any Guide page. Reloading the page starts a new conversation. Each user can ask a limited number of questions a day, counted from 00:00 UTC, and the page shows how many are left. A conversation has a limit too: when it is full, start a new one.
 
 ## Who to contact
 

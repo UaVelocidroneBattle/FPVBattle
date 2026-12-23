@@ -38,6 +38,19 @@ public class CompetitionsMcpToolsTests : McpToolsTestBase
     }
 
     [Fact]
+    public async Task Leaderboards_ShouldNameNoLeague_WhenCupHasNoLeagues()
+    {
+        var day = Today.AddDays(-1);
+        AddCompetition(WhoopClass, day.AddMinutes(3), CompetitionState.Closed, (AddPilot("Jack"), 60_000));
+
+        var dayBoard = await Competitions.GetLeaderboardForCompetition(WhoopClass, day);
+        var seasonBoard = await Competitions.GetSeasonLeaderboard(WhoopClass, day.ToString("yyyy-MM"));
+
+        dayBoard.Top.Should().ContainSingle().Which.League.Should().BeNull();
+        seasonBoard.Top.Should().ContainSingle().Which.League.Should().BeNull();
+    }
+
+    [Fact]
     public async Task GetCompetition_ShouldExplain_WhenNoCompetitionRanThatDay()
     {
         var lookup = () => Competitions.GetCompetition(OpenClass, Today.AddDays(-5));
